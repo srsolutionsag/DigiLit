@@ -87,7 +87,10 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
      */
     public function uploadFile(): bool
     {
-        $this->readForm();
+        $check = $this->readForm();
+        if (!$check) {
+            return false;
+        }
         if ($this->request->uploadFileFromForm($this)) {
             global $ilUser;
             $this->request->setLibrarianId($ilUser->getId());

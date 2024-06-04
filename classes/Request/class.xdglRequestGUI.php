@@ -11,7 +11,7 @@
  */
 class xdglRequestGUI
 {
-
+    
     const XDGL_ID = 'xdgl_id';
     const CDM_CONFIRM_REFUSE = 'confirmRefuse';
     const CMD_SELECT_FILE = 'selectFile';
@@ -78,7 +78,7 @@ class xdglRequestGUI
      * @var ilObjDigiLitFacadeFactory
      */
     protected $ilObjDigiLitFacadeFactory;
-
+    
     public function __construct()
     {
         global $tpl, $ilCtrl, $ilToolbar, $ilAccess, $ilTabs;
@@ -93,11 +93,11 @@ class xdglRequestGUI
         $this->ctrl->saveParameter($this, self::XDGL_ID);
         ilObjDigiLitGUI::initHeader($this->pl->txt('obj_xdgl_admin_title'));
     }
-
+    
     /**
      * @return bool
      */
-    public function executeCommand()
+    public function executeCommand() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $cmd = $this->ctrl->getCmd(self::CMD_RESET_FILTER);
@@ -130,19 +130,17 @@ class xdglRequestGUI
                 $this->$cmd();
                 break;
         }
-
-        return true;
     }
-
-    public function index()
+    
+    public function index() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestTableGUI = new xdglRequestTableGUI($this, $this->ctrl->getCmd());
         $xdglRequestTableGUI->parseData();
         $this->tpl->setContent($xdglRequestTableGUI->getHTML());
     }
-
-    protected function applyFilter()
+    
+    protected function applyFilter() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $tableGui = new xdglRequestTableGUI($this, self::CMD_INDEX);
@@ -150,8 +148,8 @@ class xdglRequestGUI
         $tableGui->writeFilterToSession();
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
-    protected function resetFilter()
+    
+    protected function resetFilter() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $tableGui = new xdglRequestTableGUI($this, self::CMD_INDEX);
@@ -159,24 +157,24 @@ class xdglRequestGUI
         $tableGui->resetFilter();
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
-    public function view()
+    
+    public function view() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $this->xdglRequest, true, false, false);
         $xdglRequestFormGUI->fillForm();
         $this->tpl->setContent($xdglRequestFormGUI->getHTML());
     }
-
-    public function edit()
+    
+    public function edit() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $this->xdglRequest, false, false, false);
         $xdglRequestFormGUI->fillForm();
         $this->tpl->setContent($xdglRequestFormGUI->getHTML());
     }
-
-    public function update()
+    
+    public function update() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $this->xdglRequest, false, false, false);
@@ -189,8 +187,8 @@ class xdglRequestGUI
             $this->tpl->setContent($xdglRequestFormGUI->getHTML());
         }
     }
-
-    protected function save()
+    
+    protected function save() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $this->xdglRequest);
@@ -203,15 +201,15 @@ class xdglRequestGUI
             $this->tpl->setContent($xdglRequestFormGUI->getHTML());
         }
     }
-
-    protected function confirmRefuse()
+    
+    protected function confirmRefuse() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $form = $this->initRefuseForm();
         $this->tpl->setContent($form->getHTML());
     }
-
-    protected function changeStatusToRefused()
+    
+    protected function changeStatusToRefused() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $form = $this->initRefuseForm();
@@ -229,8 +227,8 @@ class xdglRequestGUI
             $this->tpl->setContent($form->getHTML());
         }
     }
-
-    protected function changeStatusToWip()
+    
+    protected function changeStatusToWip() : void
     {
         global $ilUser;
         ilObjDigiLitAccess::isManager(true);
@@ -240,31 +238,34 @@ class xdglRequestGUI
         $this->ctrl->setParameter($this, self::XDGL_ID, null);
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
-    protected function selectFile()
+    
+    protected function selectFile() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
         $this->tpl->setContent($upload_form->getHTML());
     }
-
-    protected function replaceFile()
+    
+    protected function replaceFile() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
         $this->tpl->setContent($upload_form->getHTML());
     }
-
-    protected function upload()
+    
+    protected function upload() : void
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
-        $upload_form->uploadFile();
-
+        if (!$upload_form->uploadFile()) {
+            $this->tpl->setContent($upload_form->getHTML());
+            return;
+        }
+        
         $this->ctrl->setParameter($this, self::XDGL_ID, null);
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
+    
     protected function confirmDeleteFile()
     {
         ilObjDigiLitAccess::isManager(true);
@@ -276,7 +277,7 @@ class xdglRequestGUI
         $ilConfirmationGUI->addItem(self::XDGL_ID, $this->xdglRequest->getId(), $this->xdglRequest->getTitle());
         $this->tpl->setContent($ilConfirmationGUI->getHTML());
     }
-
+    
     /**
      * @throws Exception
      */
@@ -293,19 +294,27 @@ class xdglRequestGUI
         }
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
+    
     protected function confirmDeleteRequest()
     {
         ilObjDigiLitAccess::isManager(true);
         $ilConfirmationGUI = new ilConfirmationGUI();
         $ilConfirmationGUI->setFormAction($this->ctrl->getFormAction($this));
-        $xdglRequestUsageArray = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($this->xdglRequest->getId());
-        $crs_titles_array = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getAllCoursTitlesWithRequestUsages($xdglRequestUsageArray);
+        $xdglRequestUsageArray = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId(
+            $this->xdglRequest->getId()
+        );
+        $crs_titles_array = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getAllCoursTitlesWithRequestUsages(
+            $xdglRequestUsageArray
+        );
         $ilConfirmationGUI->setCancel($this->pl->txt('request_cancel'), self::CMD_CANCEL);
         if (!empty($crs_titles_array)) {
-            $ilConfirmationGUI->setHeaderText($this->pl->txt('msg_request_delete_with_usages') . "<pre>" . implode(PHP_EOL,
-                    $crs_titles_array)
-                . "</pre>");
+            $ilConfirmationGUI->setHeaderText(
+                $this->pl->txt('msg_request_delete_with_usages') . "<pre>" . implode(
+                    PHP_EOL,
+                    $crs_titles_array
+                )
+                . "</pre>"
+            );
         } else {
             $ilConfirmationGUI->setHeaderText($this->pl->txt('msg_request_delete'));
             $ilConfirmationGUI->setConfirm($this->pl->txt('delete_request'), self::CMD_PERFORM_DELETE_REQUEST);
@@ -313,7 +322,7 @@ class xdglRequestGUI
         $ilConfirmationGUI->addItem(self::XDGL_ID, $this->xdglRequest->getId(), $this->xdglRequest->getTitle());
         $this->tpl->setContent($ilConfirmationGUI->getHTML());
     }
-
+    
     /**
      * @throws Exception
      */
@@ -321,7 +330,9 @@ class xdglRequestGUI
     {
         ilObjDigiLitAccess::isManager(true);
         try {
-            $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->deleteUsagesAndDigiLitObjectsByRequestId($this->xdglRequest->getId());
+            $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->deleteUsagesAndDigiLitObjectsByRequestId(
+                $this->xdglRequest->getId()
+            );
             $this->xdglRequest->setStatus(xdglRequest::STATUS_DELETED);
             $this->xdglRequest->update();
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_deleted'), true);
@@ -330,13 +341,13 @@ class xdglRequestGUI
         }
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
-
+    
     protected function downloadFile()
     {
         ilObjDigiLitAccess::isManager(true);
         $this->xdglRequest->deliverFile();
     }
-
+    
     /**
      * @return ilPropertyFormGUI
      */
@@ -345,16 +356,16 @@ class xdglRequestGUI
         $form = new ilPropertyFormGUI();
         $form->setFormAction($this->ctrl->getFormAction($this));
         $form->setTitle($this->pl->txt('request_refuse'));
-
+        
         $te = new ilTextareaInputGUI($this->pl->txt('request_refuse_reason'), self::F_REASON);
         $te->setCols(100);
         $te->setRequired(true);
         $te->setRows(10);
         $form->addItem($te);
-
+        
         $form->addCommandButton(self::CMD_CHANGE_STATUS_TO_REFUSED, $this->pl->txt('request_refuse'));
         $form->addCommandButton(self::CMD_CANCEL, $this->pl->txt('request_cancel'));
-
+        
         return $form;
     }
 }

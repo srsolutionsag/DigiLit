@@ -1,6 +1,7 @@
 # Changelog
 
 - [FIX] superfluous character in language variable
+- [FIX] upload wrong file type leads to error message
 
 ## Version 5.0.1
 - [FIX] improved performance in request overview
