@@ -1,5 +1,7 @@
 # Changelog
 
+- [FIX] superfluous character in language variable
+
 ## Version 5.0.1
 - [FIX] improved performance in request overview
 - [FIX] fixed an issue with CLI installation/update
