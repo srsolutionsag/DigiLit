@@ -51,9 +51,10 @@ class xdglMainGUI
         $this->tabs = $DIC->tabs();
         $this->ctrl = $DIC->ctrl();
         $this->pl = ilDigiLitPlugin::getInstance();
+        ilObjDigiLitGUI::initHeader($this->pl->txt('obj_xdgl_admin_title'));
     }
-
-    private function initTabs()
+    
+    private function initTabs() : void
     {
         $this->tabs->addTab(
             self::TAB_REQUESTS,
@@ -76,10 +77,8 @@ class xdglMainGUI
         }
     }
 
-    /**
-     *
-     */
-    public function executeCommand()
+
+    public function executeCommand() : void
     {
         ilObjDigiLitAccess::hasAccessToMainGUI(true);
         $this->initTabs();

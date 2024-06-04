@@ -46,11 +46,8 @@ class xdglConfigGUI
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
     }
-
-    /**
-     * @return bool
-     */
-    public function executeCommand()
+    
+    public function executeCommand():void
     {
         $cmd = $this->ctrl->getCmd();
         switch ($cmd) {

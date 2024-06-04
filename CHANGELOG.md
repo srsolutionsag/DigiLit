@@ -2,6 +2,7 @@
 
 - [FIX] superfluous character in language variable
 - [FIX] upload wrong file type leads to error message
+- [FIX] show digilit header on any tab in administration
 
 ## Version 5.0.1
 - [FIX] improved performance in request overview

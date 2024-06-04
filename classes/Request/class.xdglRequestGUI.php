@@ -91,7 +91,6 @@ class xdglRequestGUI
         $this->ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
         $this->xdglRequest = xdglRequest::find($_GET[self::XDGL_ID]);
         $this->ctrl->saveParameter($this, self::XDGL_ID);
-        ilObjDigiLitGUI::initHeader($this->pl->txt('obj_xdgl_admin_title'));
     }
     
     /**
