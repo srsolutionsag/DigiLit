@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 6.0.1
+- [FIX] return values while replacing placeholders
+
 ## Version 6.0.0
 - [FIX] upload not possible
 - [FIX] show digilit header on any tab in administration
