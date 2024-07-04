@@ -72,13 +72,14 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         $this->addCommandButton(xdglRequestGUI::CMD_CANCEL, $this->pl->txt('upload_cancel'));
     }
 
-    protected function readForm()
+    protected function readForm(): bool
     {
         if (!$this->checkInput()) {
             return false;
         }
         $this->upload_name = $_FILES[self::F_FILE_UPLOAD]['name'];
         $this->upload_temp_name = $_FILES[self::F_FILE_UPLOAD]['tmp_name'];
+        return true;
     }
 
     /**
