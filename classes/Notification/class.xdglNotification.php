@@ -10,7 +10,6 @@
  */
 class xdglNotification extends ilMailNotification
 {
-    
     protected ?string $internal_notification_type = null;
     public const TYPE_NEW_REQUEST = xdglConfig::F_MAIL_NEW_REQUEST;
     public const TYPE_REJECTED = xdglConfig::F_MAIL_REJECTED;
@@ -121,7 +120,7 @@ class xdglNotification extends ilMailNotification
             xdglNotification::R_ALL,
         ]
     ];
-    
+
     /**
      * @param int $type
      *
@@ -131,64 +130,64 @@ class xdglNotification extends ilMailNotification
     {
         return self::$placeholders[$type];
     }
-    
+
     protected ?xdglRequest $xdglRequest = null;
     protected ?ilObjUser $ilObjUser = null;
-    
-    public static function sendNew(xdglRequest $xdglRequest) : bool
+
+    public static function sendNew(xdglRequest $xdglRequest): bool
     {
         $obj = new self();
         $obj->setInternalNotificationType(self::TYPE_NEW_REQUEST);
         $obj->setXdglRequest($xdglRequest);
-        
+
         return $obj->send();
     }
-    
-    public static function sendUploaded(xdglRequest $xdglRequest) : bool
+
+    public static function sendUploaded(xdglRequest $xdglRequest): bool
     {
         $obj = new self();
         $obj->setInternalNotificationType(self::TYPE_ULOADED);
         $obj->setXdglRequest($xdglRequest);
-        
+
         return $obj->send();
     }
-    
-    public static function sendRejected(xdglRequest $xdglRequest) : bool
+
+    public static function sendRejected(xdglRequest $xdglRequest): bool
     {
         $obj = new self();
         $obj->setInternalNotificationType(self::TYPE_REJECTED);
         $obj->setXdglRequest($xdglRequest);
-        
+
         return $obj->send();
     }
-    
-    public static function sendMoved(xdglRequest $xdglRequest) : bool
+
+    public static function sendMoved(xdglRequest $xdglRequest): bool
     {
         $obj = new self();
         $obj->setInternalNotificationType(self::TYPE_MOVED);
         $obj->setXdglRequest($xdglRequest);
-        
+
         return $obj->send();
     }
-    
-    public function setInternalNotificationType(string $type) : void
+
+    public function setInternalNotificationType(string $type): void
     {
         $this->internal_notification_type = $type;
     }
-    
-    public function getInternalNotificationType() : ?string
+
+    public function getInternalNotificationType(): ?string
     {
         return $this->internal_notification_type;
     }
-    
-    protected function getReplace(string $field) : string
+
+    protected function getReplace(string $field): string
     {
         global $ilCtrl;
         /**
          * @var ilCtrl $ilCtrl
          */
         $this->initUser();
-        
+
         switch ($field) {
             case self::R_ALL:
                 $return = '';
@@ -197,56 +196,56 @@ class xdglNotification extends ilMailNotification
                         $return .= $v . ': ' . self::getReplace($v) . "\n";
                     }
                 }
-                
+
                 return $return;
-            
+
             case self::ADMIN_LINK:
                 $ilCtrl->setParameterByClass(
                     xdglRequestGUI::class,
                     xdglRequestGUI::XDGL_ID,
                     $this->getXdglRequest()->getId()
                 );
-            
-            // no break
+
+                // no break
             case self::R_TITLE:
-                return $this->getXdglRequest()->getTitle();
+                return (string) $this->getXdglRequest()->getTitle();
             case self::R_AUTHOR:
-                return $this->getXdglRequest()->getAuthor();
+                return (string) $this->getXdglRequest()->getAuthor();
             case self::R_REQUESTER:
-                return $this->getXdglRequest()->getRequesterUsrId();
+                return (string) $this->getXdglRequest()->getRequesterUsrId();
             case self::R_REQUESTER_FULLNAME:
-                return $this->ilObjUser->getFullname();
+                return (string) $this->ilObjUser->getFullname();
             case self::R_REASON:
-                return $this->getXdglRequest()->getRejectionReason();
+                return (string) $this->getXdglRequest()->getRejectionReason();
             case self::R_COURSE_NUMBER:
-                return $this->getXdglRequest()->getCourseNumber();
+                return (string) $this->getXdglRequest()->getCourseNumber();
             case self::R_BOOK:
-                return $this->getXdglRequest()->getBook();
+                return (string) $this->getXdglRequest()->getBook();
             case self::R_EDITOR:
-                return $this->getXdglRequest()->getEditor();
+                return (string) $this->getXdglRequest()->getEditor();
             case self::R_LOCATION:
-                return $this->getXdglRequest()->getLocation();
+                return (string) $this->getXdglRequest()->getLocation();
             case self::R_PUBLISHING_YEAR:
-                return $this->getXdglRequest()->getPublishingYear();
+                return (string) $this->getXdglRequest()->getPublishingYear();
             case self::R_PUBLISHER:
-                return $this->getXdglRequest()->getPublisher();
+                return (string) $this->getXdglRequest()->getPublisher();
             case self::R_PAGES:
-                return $this->getXdglRequest()->getPages();
+                return (string) $this->getXdglRequest()->getPages();
             case self::R_VOLUME:
-                return $this->getXdglRequest()->getVolume();
+                return (string) $this->getXdglRequest()->getVolume();
             case self::R_INTERNAL_NOTICE:
-                return $this->getXdglRequest()->getInternalNotice();
+                return (string) $this->getXdglRequest()->getInternalNotice();
             case self::R_NOTICE:
-                return $this->getXdglRequest()->getNotice();
+                return (string) $this->getXdglRequest()->getNotice();
             case self::R_EDITION_RELEVANT:
-                return $this->getXdglRequest()->getEditionRelevant() !== 0 ? 'YES' : 'NO';
+                return (string) $this->getXdglRequest()->getEditionRelevant() !== 0 ? 'YES' : 'NO';
             case self::R_ISSN:
-                return $this->getXdglRequest()->getIssn();
+                return (string) $this->getXdglRequest()->getIssn();
             case self::R_LAST_MODIFIED_BY_USER:
                 $usr_id = $this->getXdglRequest()->getLastModifiedByUsrId();
                 $obj = new ilObjUser($usr_id);
-                
-                return $obj->getFullname();
+
+                return (string) $obj->getFullname();
                 break;
             case self::R_ASSIGNED_LIBRARY:
                 $lib_id = $this->getXdglRequest()->getLibraryId();
@@ -255,36 +254,36 @@ class xdglNotification extends ilMailNotification
                  */
                 $xdglLibrary = xdglLibrary::find($lib_id);
                 if ($xdglLibrary instanceof xdglLibrary) {
-                    return $xdglLibrary->getTitle();
+                    return (string) $xdglLibrary->getTitle();
                 }
                 break;
             case self::R_ASSIGNED_LIBRARIAN:
                 $lib_id = $this->getXdglRequest()->getLibrarianId();
                 if ($lib_id === 0) {
-                    return 'NOBODY';
+                    return (string) 'NOBODY';
                 }
                 /**
                  * @var xdglLibrarian $xdglLibrary
                  */
-                
+
                 $activeRecordList = xdglLibrarian::where(['usr_id' => $lib_id]);
                 if ($activeRecordList->hasSets()) {
                     $xdglLibrarian = $activeRecordList->first();
                     if ($xdglLibrarian instanceof xdglLibrarian) {
                         $usr_id = $xdglLibrarian->getUsrId();
                         $obj = new ilObjUser($usr_id);
-                        
-                        return $obj->getFullname() . ' (' . $obj->getEmail() . ')';
+
+                        return (string) $obj->getFullname() . ' (' . $obj->getEmail() . ')';
                     }
                 }
-                
+
                 return "";
         }
-        
+
         return '';
     }
-    
-    public function getAdress() : ?string
+
+    public function getAdress(): ?string
     {
         switch ($this->getInternalNotificationType()) {
             case self::TYPE_MOVED:
@@ -295,17 +294,17 @@ class xdglNotification extends ilMailNotification
                 if ($xdglLibrary instanceof xdglLibrary) {
                     return $xdglLibrary->getEmail();
                 }
-                
+
                 return xdglConfig::getConfigValue(xdglConfig::F_MAIL);
             case self::TYPE_ULOADED:
             case self::TYPE_REJECTED:
                 return $this->ilObjUser->getEmail();
         }
-        
+
         return null;
     }
-    
-    protected function generateBody() : string
+
+    protected function generateBody(): string
     {
         $placeholders = self::getPlaceHoldersForType($this->getInternalNotificationType());
         $body = xdglConfig::getConfigValue($this->getInternalNotificationType());
@@ -314,8 +313,8 @@ class xdglNotification extends ilMailNotification
         }
         return $body;
     }
-    
-    public function send() : bool
+
+    public function send(): bool
     {
         global $DIC;
         /**
@@ -326,30 +325,30 @@ class xdglNotification extends ilMailNotification
         );
         $this->initUser();
         $this->initLanguage($this->ilObjUser->getId());
-        
+
         $mail = new ilMimeMail();
         $mail->From($f->user($DIC->user()->getId()));
         $subject = $this->getXdglRequest()->getExtId() . ': ' . ilDigiLitPlugin::getInstance()->txt(
-                'notification_subject_' . $this->getInternalNotificationType()
-            );
+            'notification_subject_' . $this->getInternalNotificationType()
+        );
         $mail->Subject($subject);
         $mail->Body($this->generateBody());
         $mail->To($this->getAdress());
-        
+
         return $mail->Send();
     }
-    
-    public function getXdglRequest() : xdglRequest
+
+    public function getXdglRequest(): xdglRequest
     {
         return $this->xdglRequest;
     }
-    
-    public function setXdglRequest(xdglRequest $xdglRequest) : void
+
+    public function setXdglRequest(xdglRequest $xdglRequest): void
     {
         $this->xdglRequest = $xdglRequest;
     }
-    
-    protected function initUser() : void
+
+    protected function initUser(): void
     {
         if ($this->ilObjUser === null) {
             $this->ilObjUser = new ilObjUser($this->getXdglRequest()->getRequesterUsrId());
