@@ -1,8 +1,10 @@
 # Changelog
 
-- [FIX] superfluous character in language variable
-- [FIX] upload wrong file type leads to error message
+## Version 6.0.0
+- [FIX] upload not possible
 - [FIX] show digilit header on any tab in administration
+- [FIX] upload wrong file type leads to error
+- [FIX] superfluous character in language variable
 
 ## Version 5.0.1
 - [FIX] improved performance in request overview
