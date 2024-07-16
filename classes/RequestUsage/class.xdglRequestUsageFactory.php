@@ -9,13 +9,12 @@ use srag\Plugins\DigiLit\Interfaces\RequestUsage\xdglRequestUsageFactoryInterfac
  */
 class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
 {
-
     /**
      * @inheritdoc
      */
     public function getInstanceByObjectId($obj_id)
     {
-        $xdglRequestUsage = xdglRequestUsage::where(array('obj_id' => $obj_id))->first();
+        $xdglRequestUsage = xdglRequestUsage::where(['obj_id' => $obj_id])->first();
         if (empty($xdglRequestUsage)) {
             $xdglRequestUsage = new xdglRequestUsage();
         }
@@ -40,7 +39,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
      */
     public function getRequestUsagesByRequestId($request_id)
     {
-        $xdglRequestUsagesArray = xdglRequestUsage::where(array('request_id' => $request_id))->get();
+        $xdglRequestUsagesArray = xdglRequestUsage::where(['request_id' => $request_id])->get();
         return $xdglRequestUsagesArray;
     }
 
@@ -67,8 +66,12 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
         foreach ($xdglRequestUsageArray as $key => $data) {
             $ilDB->manipulate("DELETE FROM object_data WHERE obj_id = " . $ilDB->quote($data->getObjId(), 'integer'));
         }
-        $ilDB->manipulate("DELETE FROM " . xdglRequest::TABLE_NAME . " WHERE request_id = " . $ilDB->quote($request_id,
-                'integer'));
+        $ilDB->manipulate(
+            "DELETE FROM " . xdglRequest::TABLE_NAME . " WHERE request_id = " . $ilDB->quote(
+                $request_id,
+                'integer'
+            )
+        );
     }
 
     /**
@@ -77,16 +80,24 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     public function deleteRequestUsageAndDigiLitByObjId($obj_id)
     {
         global $ilDB;
-        $ilDB->manipulate("DELETE FROM " . xdglRequestUsage::TABLE_NAME . " WHERE obj_id = " . $ilDB->quote($obj_id,
-                'integer'));
+        $ilDB->manipulate(
+            "DELETE FROM " . xdglRequestUsage::TABLE_NAME . " WHERE obj_id = " . $ilDB->quote(
+                $obj_id,
+                'integer'
+            )
+        );
         $ilDB->manipulate("DELETE FROM object_data WHERE obj_id = " . $ilDB->quote($obj_id, 'integer'));
     }
 
     public function deleteRequestUsageByObjId($obj_id)
     {
         global $ilDB;
-        $ilDB->manipulate("DELETE FROM " . xdglRequestUsage::TABLE_NAME . " WHERE obj_id = " . $ilDB->quote($obj_id,
-                'integer'));
+        $ilDB->manipulate(
+            "DELETE FROM " . xdglRequestUsage::TABLE_NAME . " WHERE obj_id = " . $ilDB->quote(
+                $obj_id,
+                'integer'
+            )
+        );
     }
 
     /**

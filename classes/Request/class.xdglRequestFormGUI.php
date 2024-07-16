@@ -246,7 +246,20 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         if ($ref_id) {
             $this->request->setCrsRefId($ref_id);
         }
-        $array = [self::F_AUTHOR => 'Author Name', self::F_TITLE => 'Article Name', self::F_BOOK => 'The Book', self::F_EDITOR => '', self::F_LOCATION => 'Berne', self::F_PUBLISHER => 'Publisher Name', self::F_PUBLISHING_YEAR => 2004, self::F_PAGES => '50-89', self::F_EDITION_RELEVANT => false, self::F_ISSN => '', self::F_VOLUME_YEAR => 2004, self::F_NOTICE => 'This Text only!', self::F_COURSE_NAME => $this->request->getCourseTitle()];
+        $array = [self::F_AUTHOR => 'Author Name',
+                  self::F_TITLE => 'Article Name',
+                  self::F_BOOK => 'The Book',
+                  self::F_EDITOR => '',
+                  self::F_LOCATION => 'Berne',
+                  self::F_PUBLISHER => 'Publisher Name',
+                  self::F_PUBLISHING_YEAR => 2004,
+                  self::F_PAGES => '50-89',
+                  self::F_EDITION_RELEVANT => false,
+                  self::F_ISSN => '',
+                  self::F_VOLUME_YEAR => 2004,
+                  self::F_NOTICE => 'This Text only!',
+                  self::F_COURSE_NAME => $this->request->getCourseTitle()
+        ];
         $this->setValuesByArray($array);
     }
 
@@ -261,13 +274,39 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $ilObjUserRequester = new ilObjUser($this->request->getRequesterUsrId());
         $ilObjUserModified = new ilObjUser($this->request->getLastModifiedByUsrId());
 
-        $array = [self::F_AUTHOR => $this->request->getAuthor(), self::F_TITLE => $this->request->getTitle(), self::F_BOOK => $this->request->getBook(), self::F_EDITOR => $this->request->getEditor(), self::F_LOCATION => $this->request->getLocation(), self::F_PUBLISHER => $this->request->getPublisher(), self::F_PUBLISHING_YEAR => $this->request->getPublishingYear(), self::F_PAGES => $this->request->getPages(), self::F_EDITION_RELEVANT => $this->request->getEditionRelevant(), self::F_ISSN => $this->request->getIssn(), self::F_COUNT => $this->request->getAmoutOfDigiLitsInCourse() . '/' . xdglConfig::getConfigValue(xdglConfig::F_MAX_DIGILITS), self::F_REQUESTER_FULLNAME => $ilObjUserRequester->getPresentationTitle(), self::F_REQUESTER_MAILTO => $ilObjUserRequester->getEmail(), self::F_CREATE_DATE => date('d.m.Y - H:i:s', $this->request->getCreateDate()), self::F_LAST_STATUS_CHANGE => date('d.m.Y - H:i:s', $this->request->getDateLastStatusChange()), self::F_MODIFIED_BY => $ilObjUserModified->getPresentationTitle(), self::F_VOLUME_YEAR => $this->request->getVolume(), self::F_NOTICE => $this->request->getNotice(), self::F_INTERNAL_NOTICE => $this->request->getInternalNotice(), self::F_COURSE_NAME => $this->request->getCourseTitle()];
+        $array = [self::F_AUTHOR => $this->request->getAuthor(),
+                  self::F_TITLE => $this->request->getTitle(),
+                  self::F_BOOK => $this->request->getBook(),
+                  self::F_EDITOR => $this->request->getEditor(),
+                  self::F_LOCATION => $this->request->getLocation(),
+                  self::F_PUBLISHER => $this->request->getPublisher(),
+                  self::F_PUBLISHING_YEAR => $this->request->getPublishingYear(),
+                  self::F_PAGES => $this->request->getPages(),
+                  self::F_EDITION_RELEVANT => $this->request->getEditionRelevant(),
+                  self::F_ISSN => $this->request->getIssn(),
+                  self::F_COUNT => $this->request->getAmoutOfDigiLitsInCourse() . '/' . xdglConfig::getConfigValue(
+                      xdglConfig::F_MAX_DIGILITS
+                  ),
+                  self::F_REQUESTER_FULLNAME => $ilObjUserRequester->getPresentationTitle(),
+                  self::F_REQUESTER_MAILTO => $ilObjUserRequester->getEmail(),
+                  self::F_CREATE_DATE => date('d.m.Y - H:i:s', $this->request->getCreateDate()),
+                  self::F_LAST_STATUS_CHANGE => date('d.m.Y - H:i:s', $this->request->getDateLastStatusChange()),
+                  self::F_MODIFIED_BY => $ilObjUserModified->getPresentationTitle(),
+                  self::F_VOLUME_YEAR => $this->request->getVolume(),
+                  self::F_NOTICE => $this->request->getNotice(),
+                  self::F_INTERNAL_NOTICE => $this->request->getInternalNotice(),
+                  self::F_COURSE_NAME => $this->request->getCourseTitle()
+        ];
         if ($this->is_new) {
             $amount_of_existing_digi_lits = $this->request->getAmoutOfDigiLitsInCourse();
-            $array[self::F_COUNT] = $amount_of_existing_digi_lits + 1 . '/' . xdglConfig::getConfigValue(xdglConfig::F_MAX_DIGILITS);
+            $array[self::F_COUNT] = $amount_of_existing_digi_lits + 1 . '/' . xdglConfig::getConfigValue(
+                xdglConfig::F_MAX_DIGILITS
+            );
         }
         if ($this->view) {
-            $array[self::F_EDITION_RELEVANT] = xdglRequest::boolTextRepresentation($this->request->getEditionRelevant());
+            $array[self::F_EDITION_RELEVANT] = xdglRequest::boolTextRepresentation(
+                $this->request->getEditionRelevant()
+            );
         } else {
             $array[self::F_EDITION_RELEVANT] = $this->request->getEditionRelevant();
         }

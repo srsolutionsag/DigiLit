@@ -8,7 +8,6 @@
  */
 class xdglSlideInfo
 {
-
     /**
      * @var string
      */
@@ -42,5 +41,3 @@ class xdglSlideInfo
         $this->body = $body;
     }
 }
-
-

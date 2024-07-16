@@ -34,7 +34,12 @@ class xdglRequest extends ActiveRecord
     /**
      * @var array
      */
-    protected static $status_to_string_map = [self::STATUS_NEW => 'request_status_1', self::STATUS_IN_PROGRRESS => 'request_status_2', self::STATUS_RELEASED => 'request_status_3', self::STATUS_REFUSED => 'request_status_4', self::STATUS_ASSIGNED => 'request_status_6'];
+    protected static $status_to_string_map = [self::STATUS_NEW => 'request_status_1',
+                                              self::STATUS_IN_PROGRRESS => 'request_status_2',
+                                              self::STATUS_RELEASED => 'request_status_3',
+                                              self::STATUS_REFUSED => 'request_status_4',
+                                              self::STATUS_ASSIGNED => 'request_status_6'
+    ];
 
     /**
      * @return string
@@ -428,7 +433,9 @@ class xdglRequest extends ActiveRecord
     {
         $xdgl = ilDigiLitPlugin::PLUGIN_ID;
 
-        return ilFileUtils::getDataDir() . DIRECTORY_SEPARATOR . $xdgl . DIRECTORY_SEPARATOR . self::createPathFromId($this->getId());
+        return ilFileUtils::getDataDir() . DIRECTORY_SEPARATOR . $xdgl . DIRECTORY_SEPARATOR . self::createPathFromId(
+            $this->getId()
+        );
     }
 
     /**
@@ -597,7 +604,9 @@ class xdglRequest extends ActiveRecord
          * @var ilObjDigiLitFacadeFactory $ilObjDigiLitFacadeFactory
          */
         $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
-        $xdglRequestUsageArray = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($this->getId());
+        $xdglRequestUsageArray = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId(
+            $this->getId()
+        );
         foreach ($xdglRequestUsageArray as $key => $data) {
             if ($data->getObjId()) {
                 /**
@@ -668,11 +677,14 @@ class xdglRequest extends ActiveRecord
             . " where title LIKE " . $ilDB->quote(
                 "%" . $search_title . "%",
                 "text"
-            ) . " AND author LIKE " . $ilDB->quote("%" . $search_author
-                . "%", "text") . " AND status != -1 GROUP BY author, title, book LIMIT " . $ilDB->quote(
-                    $limit,
-                    "integer"
-                );
+            ) . " AND author LIKE " . $ilDB->quote(
+                "%" . $search_author
+                . "%",
+                "text"
+            ) . " AND status != -1 GROUP BY author, title, book LIMIT " . $ilDB->quote(
+                $limit,
+                "integer"
+            );
         $set = $ilDB->query($query);
         $requests = [];
         while ($rec = $ilDB->fetchAssoc($set)) {

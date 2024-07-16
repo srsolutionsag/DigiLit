@@ -78,17 +78,16 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $this->cut_enabled = false;
         $this->copy_enabled = true;
 
-        $commands = array(
-            array(
+        $commands = [
+            [
                 'permission' => 'read',
                 'cmd' => ilObjDigiLitGUI::CMD_SEND_FILE,
                 'default' => true,
-            )
-        );
+            ]
+        ];
 
         return $commands;
     }
-
 
     public function setTitle(string $title): void
     {
@@ -122,70 +121,70 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $info_string .= '(' . $request->getPublishingYear() . '), ';
         $info_string .= $request->getPages();
 
-        $props[] = array(
+        $props[] = [
             'alert' => false,
             'newline' => true,
             'property' => 'description',
             'value' => $info_string,
             'propertyNameVisible' => false,
-        );
+        ];
 
         switch ($request->getStatus()) {
             case xdglRequest::STATUS_NEW:
-                $props[] = array(
+                $props[] = [
                     'alert' => true,
                     'newline' => true,
                     'property' => $lng->txt('status'),
                     'value' => $this->plugin->txt('request_status_' . xdglRequest::STATUS_NEW),
                     'propertyNameVisible' => true,
-                );
-                $props[] = array(
+                ];
+                $props[] = [
                     'alert' => false,
                     'newline' => true,
                     'property' => $this->plugin->txt('request_creation_date'),
                     'value' => self::format_date_time($request->getCreateDate()),
                     'propertyNameVisible' => true,
-                );
+                ];
                 break;
             case xdglRequest::STATUS_IN_PROGRRESS:
-                $props[] = array(
+                $props[] = [
                     'alert' => true,
                     'newline' => true,
                     'property' => $lng->txt('status'),
                     'value' => $this->plugin->txt('request_status_' . xdglRequest::STATUS_IN_PROGRRESS),
                     'propertyNameVisible' => true,
-                );
-                $props[] = array(
+                ];
+                $props[] = [
                     'alert' => false,
                     'newline' => true,
                     'property' => $this->plugin->txt('request_creation_date'),
                     'value' => self::format_date_time($request->getCreateDate()),
                     'propertyNameVisible' => true,
-                );
+                ];
                 break;
 
             case xdglRequest::STATUS_REFUSED:
-                $props[] = array(
+                $props[] = [
                     'alert' => true,
                     'newline' => true,
                     'property' => $lng->txt('status'),
                     'value' => $this->plugin->txt('request_status_' . xdglRequest::STATUS_REFUSED),
                     'propertyNameVisible' => true,
-                );
-                $props[] = array(
+                ];
+                $props[] = [
                     'alert' => false,
                     'newline' => true,
                     'property' => $this->plugin->txt('request_creation_date'),
                     'value' => self::format_date_time($request->getCreateDate()),
                     'propertyNameVisible' => true,
-                );
-                $props[] = array(
+                ];
+                $props[] = [
                     'alert' => false,
                     'newline' => true,
                     'property' => $this->plugin->txt('request_refusing_date'),
                     'value' => self::format_date_time($request->getDateLastStatusChange()),
                     'propertyNameVisible' => true,
-                );
+                ];
                 break;
 
             case xdglRequest::STATUS_RELEASED:
@@ -194,38 +193,38 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
                 $file = $request->getAbsoluteFilePath();
 
                 if (!preg_match('/^\\.|\\.[a-zA-Z0-9]+$/', $file)) {
-                    $props[] = array(
+                    $props[] = [
                         'alert' => false,
                         'property' => $lng->txt('filename_interoperability'),
                         'value' => $lng->txt('filename_extension_missing'),
                         'propertyNameVisible' => false,
-                    );
+                    ];
                 }
                 if (file_exists($file)) {
-                    $props[] = array(
+                    $props[] = [
                         'alert' => false,
                         'property' => $lng->txt('size'),
                         'value' => self::formatSize(filesize($file), 'short'),
                         'propertyNameVisible' => false,
                         'newline' => true,
-                    );
+                    ];
                 }
-                $props[] = array(
+                $props[] = [
                     'alert' => false,
                     'newline' => true,
                     'property' => $this->plugin->txt('request_upload_date'),
                     'value' => self::format_date_time($request->getDateLastStatusChange()),
                     'propertyNameVisible' => true,
-                );
+                ];
 
                 if (!ilObjDigiLitAccess::hasAccessToDownload($this->ref_id)) {
-                    $props[] = array(
+                    $props[] = [
                         'alert' => true,
                         'newline' => true,
                         'property' => 'description',
                         'value' => $this->plugin->txt('status_no_access_to_download'),
                         'propertyNameVisible' => false,
-                    );
+                    ];
                 }
 
                 break;
@@ -260,10 +259,10 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
                 $file = $request->getAbsoluteFilePath();
                 if (ilObjDigiLitAccess::hasAccessToDownload($this->ref_id) && file_exists($file)) {
                     $ilCtrl->setParameterByClass(ilObjDigiLitGUI::class, xdglRequestGUI::XDGL_ID, $request->getId());
-                    $this->default_command = array(
+                    $this->default_command = [
                         'link' => $ilCtrl->getLinkTargetByClass(ilObjDigiLitGUI::class, ilObjDigiLitGUI::CMD_SEND_FILE),
                         'frame' => '_top',
-                    );
+                    ];
                 } else {
                     $this->default_command = [];
                 }
@@ -333,7 +332,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $result = self::fmtFloat(
             $scaled_size,
             ($scaled_unit
-                == 'lang_size_bytes') ? 0 : 1,
+                    == 'lang_size_bytes') ? 0 : 1,
             $a_lng->txt('lang_sep_decimal'),
             $a_lng->txt('lang_sep_thousand'),
             true

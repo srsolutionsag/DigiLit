@@ -9,7 +9,6 @@ use srag\Plugins\DigiLit\Interfaces\Facade\ilObjDigiLitFacadeInterface;
  */
 class ilObjDigiLitFacadeFactory implements ilObjDigiLitFacadeInterface
 {
-
     /**
      * @var xdglRequestUsageFactory
      */

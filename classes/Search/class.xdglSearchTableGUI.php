@@ -28,8 +28,13 @@ class xdglSearchTableGUI extends ilTable2GUI
      * @param string        $search_title
      * @param string        $search_author
      */
-    public function __construct(?object $a_parent_obj, string $a_parent_cmd, string $a_template_context = "", $search_title, $search_author)
-    {
+    public function __construct(
+        ?object $a_parent_obj,
+        string $a_parent_cmd,
+        string $a_template_context = "",
+        $search_title,
+        $search_author
+    ) {
         $this->parent_obj = $a_parent_obj;
         $this->access = new ilObjDigiLitAccess();
         $this->pl = ilDigiLitPlugin::getInstance();
@@ -121,6 +126,14 @@ class xdglSearchTableGUI extends ilTable2GUI
      */
     public function getSelectableColumns(): array
     {
-        return ["status" => ["txt" => $this->pl->txt("request_status"), "default" => true], "author" => ["txt" => $this->pl->txt("author"), "default" => true], "title" => ["txt" => $this->pl->txt("title"), "default" => true], "book" => ["txt" => $this->pl->txt("request_book"), "default" => true], "publisher" => ["txt" => $this->pl->txt("request_publisher"), "default" => true], "location" => ["txt" => $this->pl->txt("request_location"), "default" => true], "publishing_year" => ["txt" => $this->pl->txt("request_publishing_year"), "default" => true], "pages" => ["txt" => $this->pl->txt("request_pages"), "default" => true]];
+        return ["status" => ["txt" => $this->pl->txt("request_status"), "default" => true],
+                "author" => ["txt" => $this->pl->txt("author"), "default" => true],
+                "title" => ["txt" => $this->pl->txt("title"), "default" => true],
+                "book" => ["txt" => $this->pl->txt("request_book"), "default" => true],
+                "publisher" => ["txt" => $this->pl->txt("request_publisher"), "default" => true],
+                "location" => ["txt" => $this->pl->txt("request_location"), "default" => true],
+                "publishing_year" => ["txt" => $this->pl->txt("request_publishing_year"), "default" => true],
+                "pages" => ["txt" => $this->pl->txt("request_pages"), "default" => true]
+        ];
     }
 }

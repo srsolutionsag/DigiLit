@@ -2,8 +2,6 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use srag\DIC\DigiLit\DICTrait;
-
 /**
  * Class xdglMainGUI
  *
@@ -15,9 +13,9 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class xdglMainGUI
 {
-    const TAB_SETTINGS = 'settings';
-    const TAB_LIBRARIES = 'libraries';
-    const TAB_REQUESTS = 'requests';
+    public const TAB_SETTINGS = 'settings';
+    public const TAB_LIBRARIES = 'libraries';
+    public const TAB_REQUESTS = 'requests';
     /**
      * @var ilTabsGUI
      */
@@ -53,8 +51,8 @@ class xdglMainGUI
         $this->pl = ilDigiLitPlugin::getInstance();
         ilObjDigiLitGUI::initHeader($this->pl->txt('obj_xdgl_admin_title'));
     }
-    
-    private function initTabs() : void
+
+    private function initTabs(): void
     {
         $this->tabs->addTab(
             self::TAB_REQUESTS,
@@ -77,8 +75,7 @@ class xdglMainGUI
         }
     }
 
-
-    public function executeCommand() : void
+    public function executeCommand(): void
     {
         ilObjDigiLitAccess::hasAccessToMainGUI(true);
         $this->initTabs();
@@ -98,12 +95,12 @@ class xdglMainGUI
         }
 
         switch ($next_class) {
-            case strtolower(xdglConfigGUI::class);
+            case strtolower(xdglConfigGUI::class):
                 $this->tabs->activateTab(self::TAB_SETTINGS);
                 $this->ctrl->forwardCommand(new xdglConfigGUI());
 
                 break;
-            case strtolower(xdglLibraryGUI::class);
+            case strtolower(xdglLibraryGUI::class):
                 $this->tabs->activateTab(self::TAB_LIBRARIES);
                 $this->ctrl->forwardCommand(new xdglLibraryGUI());
                 break;

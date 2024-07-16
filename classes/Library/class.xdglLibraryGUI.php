@@ -10,21 +10,20 @@
  */
 class xdglLibraryGUI
 {
-
-    const XDGL_LIB_ID = 'lib_id';
-    const CMD_STANDARD = 'index';
-    const CMD_EDIT = 'edit';
-    const CMD_VIEW = 'view';
-    const CMD_CONFIRM_DELETE = 'confirmDelete';
-    const CMD_CREATE = 'create';
-    const CMD_UPDATE = 'update';
-    const CMD_DELETE = 'delete';
-    const CMD_CANCEL = 'cancel';
-    const CMD_RETURN_TO_REQUESTS = 'returnToRequests';
-    const CMD_ASSIGN_LIBRARY = 'assignLibrary';
-    const CMD_ADD = 'add';
-    const CMD_PERFORM_LIBRARY_ASSIGNEMENT = 'performLibraryAssignment';
-    const CMD_GET_AJAX_DATA = 'getAjaxData';
+    public const XDGL_LIB_ID = 'lib_id';
+    public const CMD_STANDARD = 'index';
+    public const CMD_EDIT = 'edit';
+    public const CMD_VIEW = 'view';
+    public const CMD_CONFIRM_DELETE = 'confirmDelete';
+    public const CMD_CREATE = 'create';
+    public const CMD_UPDATE = 'update';
+    public const CMD_DELETE = 'delete';
+    public const CMD_CANCEL = 'cancel';
+    public const CMD_RETURN_TO_REQUESTS = 'returnToRequests';
+    public const CMD_ASSIGN_LIBRARY = 'assignLibrary';
+    public const CMD_ADD = 'add';
+    public const CMD_PERFORM_LIBRARY_ASSIGNEMENT = 'performLibraryAssignment';
+    public const CMD_GET_AJAX_DATA = 'getAjaxData';
     /**
      * @var ilCtrl
      */
@@ -89,8 +88,10 @@ class xdglLibraryGUI
             case self::CMD_GET_AJAX_DATA:
             case self::CMD_PERFORM_LIBRARY_ASSIGNEMENT:
                 $this->tabs_gui->clearTargets();
-                $this->tabs_gui->setBackTarget($this->pl->txt('library_back'),
-                    $this->ctrl->getLinkTargetByClass(xdglRequestGUI::class));
+                $this->tabs_gui->setBackTarget(
+                    $this->pl->txt('library_back'),
+                    $this->ctrl->getLinkTargetByClass(xdglRequestGUI::class)
+                );
                 $this->{$cmd}();
                 break;
         }
@@ -182,12 +183,16 @@ class xdglLibraryGUI
 
         $se = new ilSelectInputGUI($this->pl->txt('library_select'), 'library_select');
         $se->setRequired(true);
-        $se->setOptions(xdglLibrary::where(array('active' => true))->orderBy('title')->getArray('id', 'title'));
+        $se->setOptions(xdglLibrary::where(['active' => true])->orderBy('title')->getArray('id', 'title'));
         $form->addItem($se);
 
         $se = new ilSelectInputGUI($this->pl->txt('librarian_select'), 'librarian_select');
-        $se->setOptions(array_merge(array(0 => $this->pl->txt('librarian_none')),
-            xdglLibrarian::getAssignedLibrariansForLibrary()));
+        $se->setOptions(
+            array_merge(
+                [0 => $this->pl->txt('librarian_none')],
+                xdglLibrarian::getAssignedLibrariansForLibrary()
+            )
+        );
         $form->addItem($se);
 
         $form->addCommandButton(self::CMD_RETURN_TO_REQUESTS, $this->pl->txt('library_cancel'));
@@ -240,5 +245,3 @@ class xdglLibraryGUI
         exit;
     }
 }
-
-

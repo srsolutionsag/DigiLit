@@ -102,7 +102,13 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
 
     public function fillForm(): void
     {
-        $array = [self::F_TITLE => $this->library->getTitle(), self::F_DESCRIPTION => $this->library->getDescription(), self::F_EMAIL => $this->library->getEmail(), self::F_REQUEST_COUNT => $this->library->getRequestCount(), self::F_LIBRARIAN_COUNT => $this->library->getLibrarianCount(), self::F_ACTIVE => $this->library->isActive()];
+        $array = [self::F_TITLE => $this->library->getTitle(),
+                  self::F_DESCRIPTION => $this->library->getDescription(),
+                  self::F_EMAIL => $this->library->getEmail(),
+                  self::F_REQUEST_COUNT => $this->library->getRequestCount(),
+                  self::F_LIBRARIAN_COUNT => $this->library->getLibrarianCount(),
+                  self::F_ACTIVE => $this->library->isActive()
+        ];
 
         $this->setValuesByArray($array);
     }

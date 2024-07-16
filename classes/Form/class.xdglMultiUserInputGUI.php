@@ -76,10 +76,16 @@ class xdglMultiUserInputGUI extends ilMultiSelectInputGUI
 
         $this->lng = $lng;
         $this->pl = ilDigiLitPlugin::getInstance();
-        $tpl->addJavaScript('./Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2.min.js');
-        $tpl->addJavaScript('./Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2_locale_'
-            . $ilUser->getCurrentLanguage() . '.js');
-        $tpl->addCss('./Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2.css');
+        $tpl->addJavaScript(
+            './Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2.min.js'
+        );
+        $tpl->addJavaScript(
+            './Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2_locale_'
+            . $ilUser->getCurrentLanguage() . '.js'
+        );
+        $tpl->addCss(
+            './Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit/lib/select2/select2.css'
+        );
         $this->setInputTemplate($this->pl->getTemplate('tpl.multiple_select.html'));
         $this->setWidth('300px');
     }
@@ -193,7 +199,6 @@ class xdglMultiUserInputGUI extends ilMultiSelectInputGUI
     {
         $this->width = $a_width;
     }
-
 
     public function getWidth(): int
     {

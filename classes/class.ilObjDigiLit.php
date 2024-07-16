@@ -37,7 +37,6 @@ class ilObjDigiLit extends ilObjectPlugin
      */
     protected $object;
 
-
     protected function initType(): void
     {
         $this->setType(ilDigiLitPlugin::PLUGIN_ID);
@@ -70,7 +69,6 @@ class ilObjDigiLit extends ilObjectPlugin
         }
         $request_usage->delete();
     }
-
 
     protected function doCloneObject(ilObject2 $new_obj, int $a_target_id, ?int $a_copy_id = null): void
     {
@@ -117,7 +115,9 @@ class ilObjDigiLit extends ilObjectPlugin
     public static function updateObjDigiLitTitle($ilObjDigiLit_rec)
     {
         global $ilDB;
-        $ilDB->manipulate("UPDATE object_data SET title = " . $ilDB->quote($ilObjDigiLit_rec['title']) . " WHERE obj_id = "
-            . $ilDB->quote($ilObjDigiLit_rec['obj_id'], "integer"));
+        $ilDB->manipulate(
+            "UPDATE object_data SET title = " . $ilDB->quote($ilObjDigiLit_rec['title']) . " WHERE obj_id = "
+            . $ilDB->quote($ilObjDigiLit_rec['obj_id'], "integer")
+        );
     }
 }

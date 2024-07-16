@@ -5,9 +5,9 @@ require_once __DIR__ . '/../vendor/autoload.php';
 /**
  * ilDigiLitConfigGUI
  *
- * @author  Fabian Schmid <fs@studer-raimann.ch>
+ * @author            Fabian Schmid <fs@studer-raimann.ch>
  *
- * @version 1.0.00
+ * @version           1.0.00
  * @ilCtrl_isCalledBy ilDigiLitConfigGUI: ilObjComponentSettingsGUI
  */
 class ilDigiLitConfigGUI extends ilPluginConfigGUI
@@ -22,7 +22,7 @@ class ilDigiLitConfigGUI extends ilPluginConfigGUI
          * @var ilCtrl $ilCtrl
          */
 
-        $ilCtrl->redirectByClass(array(ilUIPluginRouterGUI::class, xdglMainGUI::class));
+        $ilCtrl->redirectByClass([ilUIPluginRouterGUI::class, xdglMainGUI::class]);
         $ilCtrl->setParameterByClass(ilObjComponentSettingsGUI::class, "ctype", $_GET["ctype"]);
         $ilCtrl->setParameterByClass(ilObjComponentSettingsGUI::class, "cname", $_GET["cname"]);
         $ilCtrl->setParameterByClass(ilObjComponentSettingsGUI::class, "slot_id", $_GET["slot_id"]);

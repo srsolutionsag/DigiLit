@@ -14,9 +14,9 @@ class xdglSearchGUI
 {
     use DICTrait;
 
-    const CMD_STANDARD = 'searchForm';
-    const CMD_SEARCH = 'search';
-    const CMD_ADD_LITERATURE = 'addLiterature';
+    public const CMD_STANDARD = 'searchForm';
+    public const CMD_SEARCH = 'search';
+    public const CMD_ADD_LITERATURE = 'addLiterature';
 
     /**
      * @var ilObjDigiLitAccess
@@ -75,13 +75,13 @@ class xdglSearchGUI
         $this->ctrl->setParameter($this, 'previous_cmd', self::CMD_SEARCH);
         $this->ctrl->saveParameterByClass(ilObjDigiLitGUI::class, 'ref_id');
         if (!empty($xdglSearchTableGUI->row_data)) {
-            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion(array($xdglSearchFormGUI,
-                                                                                    $ilObjDigiLitGUI->initCreateForm('new')
-            ), $xdglSearchTableGUI));
+            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
+                                                                               $ilObjDigiLitGUI->initCreateForm('new')
+            ], $xdglSearchTableGUI));
         } else {
-            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion(array($xdglSearchFormGUI,
-                                                                                    $ilObjDigiLitGUI->initCreateForm('new')
-            )));
+            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
+                                                                               $ilObjDigiLitGUI->initCreateForm('new')
+            ]));
         }
 
     }
@@ -104,8 +104,11 @@ class xdglSearchGUI
             }
 
             // move title from form to accordion
-            $htpl->setVariable("TITLE", self::dic()->language()->txt("option") . " " . $cnt . ": " .
-                $form_title);
+            $htpl->setVariable(
+                "TITLE",
+                self::dic()->language()->txt("option") . " " . $cnt . ": " .
+                $form_title
+            );
             $cf->setTitle(null);
             $cf->setTitleIcon(null);
             $cf->setTableWidth("100%");
@@ -132,7 +135,7 @@ class xdglSearchGUI
         $ilObjectDigiLitGUI = new ilObjDigiLitGUI();
         $ilObjectDigiLitGUI->putObjectInTree($ilObjDigiLit, $ilObjDigiLit::returnParentCrsRefId($_GET['ref_id']));
         //pass $oldRequestId as array to afterSave in order that in afterSave the function function_get_args behaves correctly in this case as well as in the case a new xdlgRequest was created
-        $oldRequestIdArray = array($oldRequestId);
+        $oldRequestIdArray = [$oldRequestId];
         $ilObjectDigiLitGUI->afterSave($ilObjDigiLit, $oldRequestIdArray);
     }
 }

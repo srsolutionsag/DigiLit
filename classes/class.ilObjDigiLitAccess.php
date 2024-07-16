@@ -39,7 +39,7 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
     /**
      * @var array
      */
-    protected static $cache = array();
+    protected static $cache = [];
 
     /**
      * @param string $a_cmd
@@ -50,8 +50,13 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
      *
      * @return bool
      */
-    public function _checkAccess(string $cmd, string $permission, int $ref_id, int $obj_id, /*?int*/ $user_id = null): bool
-    {
+    public function _checkAccess(
+        string $cmd,
+        string $permission,
+        int $ref_id,
+        int $obj_id, /*?int*/
+        $user_id = null
+    ): bool {
         global $ilUser, $ilAccess;
         if ($user_id === null) {
             $user_id = $ilUser->getId();
@@ -77,7 +82,11 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
         global $DIC;
         global $ilCtrl;
         $main_tpl = $DIC->ui()->mainTemplate();
-        $main_tpl->setOnScreenMessage('failure', ilDigiLitPlugin::getInstance()->txt(self::TXT_PERMISSION_DENIED), true);
+        $main_tpl->setOnScreenMessage(
+            'failure',
+            ilDigiLitPlugin::getInstance()->txt(self::TXT_PERMISSION_DENIED),
+            true
+        );
         $ilCtrl->redirectByClass(ilRepositoryGUI::class);
     }
 
@@ -161,7 +170,7 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
     {
         global $rbacreview, $ilUser;
         $configValue = xdglConfig::getConfigValue(xdglConfig::F_ROLES_ADMIN);
-        $configValue = is_array($configValue) ? $configValue : array();
+        $configValue = is_array($configValue) ? $configValue : [];
         foreach ($configValue as $role_id) {
             if ($rbacreview->isAssigned($ilUser->getId(), $role_id)) {
                 return true;

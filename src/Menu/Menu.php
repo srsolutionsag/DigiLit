@@ -20,39 +20,38 @@ use xdglMainGUI;
  */
 class Menu extends AbstractStaticPluginMainMenuProvider
 {
-    
     use DICTrait;
-    
-    const PLUGIN_CLASS_NAME = ilDigiLitPlugin::class;
-    
+
+    public const PLUGIN_CLASS_NAME = ilDigiLitPlugin::class;
+
     /**
      * @inheritDoc
      */
-    public function getStaticTopItems() : array
+    public function getStaticTopItems(): array
     {
         return [
             $this->symbol(
                 $this->mainmenu->topParentItem($this->if->identifier(ilDigiLitPlugin::PLUGIN_ID . "_top"))
                                ->withTitle(ilDigiLitPlugin::PLUGIN_NAME)
-                               ->withAvailableCallable(function () : bool {
+                               ->withAvailableCallable(function (): bool {
                                    return true;
                                })
-                               ->withVisibilityCallable(function () : bool {
+                               ->withVisibilityCallable(function (): bool {
                                    return ilObjDigiLitAccess::hasAccessToMainGUI();
                                })
             )
         ];
     }
-    
+
     /**
      * @inheritDoc
      */
-    public function getStaticSubItems() : array
+    public function getStaticSubItems(): array
     {
         $parent = $this->getStaticTopItems()[0];
-        
+
         $plugin = ilDigiLitPlugin::getInstance();
-        
+
         return [
             $this->symbol(
                 $this->mainmenu->link($this->if->identifier(ilDigiLitPlugin::PLUGIN_ID . "_main"))
@@ -64,22 +63,22 @@ class Menu extends AbstractStaticPluginMainMenuProvider
                                        xdglMainGUI::class
                                    ])
                                )
-                               ->withAvailableCallable(function () : bool {
+                               ->withAvailableCallable(function (): bool {
                                    return true;
                                })
-                               ->withVisibilityCallable(function () : bool {
+                               ->withVisibilityCallable(function (): bool {
                                    return ilObjDigiLitAccess::hasAccessToMainGUI();
                                })
             )
         ];
     }
-    
+
     /**
      * @param AbstractBaseItem $entry
      *
      * @return AbstractBaseItem
      */
-    protected function symbol(AbstractBaseItem $entry) : AbstractBaseItem
+    protected function symbol(AbstractBaseItem $entry): AbstractBaseItem
     {
         if (self::version()->is6()) {
             $entry = $entry->withSymbol(
@@ -89,7 +88,7 @@ class Menu extends AbstractStaticPluginMainMenuProvider
                 )
             );
         }
-        
+
         return $entry;
     }
 }

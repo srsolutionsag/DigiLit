@@ -180,7 +180,6 @@ class xdglLibraryTableGUI extends ilTable2GUI
         $this->filter[$item->getPostVar()] = $item->getValue();
     }
 
-
     public function resetOffset(bool $a_in_determination = false): void
     {
         parent::resetOffset(false);

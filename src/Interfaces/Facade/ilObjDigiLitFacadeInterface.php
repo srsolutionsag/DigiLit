@@ -9,13 +9,13 @@ use srag\Plugins\DigiLit\Interfaces\RequestUsage\xdglRequestUsageFactoryInterfac
  *
  * @package srag\Plugins\DigiLit\Interfaces\Facade
  *
- * @author: Benjamin Seglias   <bs@studer-raimann.ch>
+ * @author  : Benjamin Seglias   <bs@studer-raimann.ch>
  */
-interface ilObjDigiLitFacadeInterface {
-
-	/**
-	 * @return xdglRequestUsageFactoryInterface
-	 */
-	public function requestUsageFactory();
+interface ilObjDigiLitFacadeInterface
+{
+    /**
+     * @return xdglRequestUsageFactoryInterface
+     */
+    public function requestUsageFactory();
 
 }

@@ -2,7 +2,6 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use ILIAS\GlobalScreen\Scope\MainMenu\Provider\AbstractStaticPluginMainMenuProvider;
 use srag\DIC\DigiLit\DICTrait;
 use srag\Plugins\DigiLit\Menu\Menu;
 use ILIAS\GlobalScreen\Provider\PluginProviderCollection;
@@ -20,13 +19,13 @@ use ILIAS\GlobalScreen\Provider\PluginProviderCollection;
 class ilDigiLitPlugin extends ilRepositoryObjectPlugin
 {
     use DICTrait;
-    
+
     public const PLUGIN_ID = 'xdgl';
     public const PLUGIN_NAME = 'DigiLit';
-    
+
     private static ?ilDigiLitPlugin $instance = null;
-    
-    public function getGlobalScreenProviderCollection() : PluginProviderCollection
+
+    public function getGlobalScreenProviderCollection(): PluginProviderCollection
     {
         global $DIC;
         $collection = new PluginProviderCollection();
@@ -35,8 +34,8 @@ class ilDigiLitPlugin extends ilRepositoryObjectPlugin
         );
         return $collection;
     }
-    
-    public static function getInstance() : self
+
+    public static function getInstance(): self
     {
         if (!self::$instance instanceof self) {
             global $DIC;
@@ -49,16 +48,16 @@ class ilDigiLitPlugin extends ilRepositoryObjectPlugin
                 self::$instance = new self();
             }
         }
-        
+
         return self::$instance;
     }
-    
-    public function getPluginName() : string
+
+    public function getPluginName(): string
     {
         return self::PLUGIN_NAME;
     }
-    
-    protected function uninstallCustom() : void
+
+    protected function uninstallCustom(): void
     {
         $this->db->dropTable(xdglConfig::TABLE_NAME, false);
         $this->db->dropTable(xdglLibrarian::TABLE_NAME, false);
@@ -66,8 +65,8 @@ class ilDigiLitPlugin extends ilRepositoryObjectPlugin
         $this->db->dropTable(xdglRequest::TABLE_NAME, false);
         $this->db->dropTable(xdglRequestUsage::TABLE_NAME, false);
     }
-    
-    public function allowCopy() : bool
+
+    public function allowCopy(): bool
     {
         return false;
     }

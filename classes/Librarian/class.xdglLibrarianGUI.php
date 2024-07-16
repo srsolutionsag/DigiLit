@@ -10,14 +10,13 @@
  */
 class xdglLibrarianGUI
 {
-
-    const XDGL_LIBRARIAN_ID = 'liba_id';
-    const CMD_ASSIGN = 'assign';
-    const CMD_UPDATEASSIGNMENT = 'updateAssignments';
-    const CMD_UPDATEASSIGNEMENT = 'updateAssignements';
-    const CMD_STANDARD = 'index';
-    const CMD_GETAJAX = 'getAjaxData';
-    const CMD_RETURN = 'returnToLibrary';
+    public const XDGL_LIBRARIAN_ID = 'liba_id';
+    public const CMD_ASSIGN = 'assign';
+    public const CMD_UPDATEASSIGNMENT = 'updateAssignments';
+    public const CMD_UPDATEASSIGNEMENT = 'updateAssignements';
+    public const CMD_STANDARD = 'index';
+    public const CMD_GETAJAX = 'getAjaxData';
+    public const CMD_RETURN = 'returnToLibrary';
     /**
      * @var ilCtrl
      */
@@ -60,8 +59,10 @@ class xdglLibrarianGUI
             case self::CMD_RETURN:
             case self::CMD_UPDATEASSIGNMENT:
                 $this->tabs_gui->clearTargets();
-                $this->tabs_gui->setBackTarget($this->pl->txt('librarian_back'),
-                    $this->ctrl->getLinkTargetByClass(xdglLibraryGUI::class));
+                $this->tabs_gui->setBackTarget(
+                    $this->pl->txt('librarian_back'),
+                    $this->ctrl->getLinkTargetByClass(xdglLibraryGUI::class)
+                );
                 $this->{$cmd}();
                 break;
         }
@@ -86,11 +87,13 @@ class xdglLibrarianGUI
         $usr_ids = $_POST['usr_id'];
         //		var_dump($usr_ids); // FSX
         if (!is_array($usr_ids)) {
-            $usr_ids = array(-1);
+            $usr_ids = [-1];
         }
 
-        foreach (xdglLibrarian::where(array('library_id' => $lib_id))->where(array('usr_id' => $usr_ids),
-            'NOT IN')->get() as $obj) {
+        foreach (xdglLibrarian::where(['library_id' => $lib_id])->where(
+            ['usr_id' => $usr_ids],
+            'NOT IN'
+        )->get() as $obj) {
             if ($obj->isDeletable()) {
                 $obj->delete();
             }
@@ -132,20 +135,26 @@ class xdglLibrarianGUI
          * @var ilDB $ilDB
          */
 
-        $role_ids = array_merge(xdglConfig::getConfigValue(xdglConfig::F_ROLES_MANAGER),
-            xdglConfig::getConfigValue(xdglConfig::F_ROLES_ADMIN));
+        $role_ids = array_merge(
+            xdglConfig::getConfigValue(xdglConfig::F_ROLES_MANAGER),
+            xdglConfig::getConfigValue(xdglConfig::F_ROLES_ADMIN)
+        );
 
         $q = "SELECT ua.usr_id, usr.firstname, usr.lastname, usr.email, lib.library_id AS assigned_to
 				FROM rbac_ua ua
 				JOIN usr_data usr ON usr.usr_id = ua.usr_id
-				LEFT JOIN " . xdglLibrarian::TABLE_NAME . " lib ON lib.usr_id = ua.usr_id AND lib.library_id = " . $ilDB->quote($lib_id,
-                'integer') . "
+				LEFT JOIN " . xdglLibrarian::TABLE_NAME . " lib ON lib.usr_id = ua.usr_id AND lib.library_id = " . $ilDB->quote(
+            $lib_id,
+            'integer'
+        ) . "
 				WHERE  " . $ilDB->in('ua.rol_id', array_values($role_ids), false, 'integer') . " GROUP BY ua.usr_id";
 
         $a_set = $ilDB->query($q);
         while ($rec = $ilDB->fetchObject($a_set)) {
-            $cb = new ilCheckboxInputGUI($rec->lastname . ', ' . $rec->firstname . ' (' . $rec->email . ')',
-                'usr_id[]');
+            $cb = new ilCheckboxInputGUI(
+                $rec->lastname . ', ' . $rec->firstname . ' (' . $rec->email . ')',
+                'usr_id[]'
+            );
             $cb->setValue($rec->usr_id);
             if ($rec->assigned_to == $lib_id) {
                 $cb->setChecked(true);
@@ -199,5 +208,3 @@ class xdglLibrarianGUI
         return $form;
     }
 }
-
-

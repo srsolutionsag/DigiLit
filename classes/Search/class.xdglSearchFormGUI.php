@@ -9,7 +9,6 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class xdglSearchFormGUI extends ilPropertyFormGUI
 {
-
     use DICTrait;
 
     /**

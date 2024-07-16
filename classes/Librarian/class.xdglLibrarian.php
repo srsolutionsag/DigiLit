@@ -32,9 +32,13 @@ class xdglLibrarian extends ActiveRecord
      */
     public function isDeletable(): bool
     {
-        return !xdglRequest::where(['librarian_id' => $this->getUsrId(), 'status' => [xdglRequest::STATUS_REFUSED, xdglRequest::STATUS_RELEASED]], ['librarian_id' => '=', 'status' => 'NOT IN'])->hasSets();
+        return !xdglRequest::where(
+            ['librarian_id' => $this->getUsrId(),
+             'status' => [xdglRequest::STATUS_REFUSED, xdglRequest::STATUS_RELEASED]
+            ],
+            ['librarian_id' => '=', 'status' => 'NOT IN']
+        )->hasSets();
     }
-
 
     /**
      * @param int $usr_id

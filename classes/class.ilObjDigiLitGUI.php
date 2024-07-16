@@ -273,9 +273,9 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
                             $this->tpl->show();
                         }
                         break;
-                        default:
-                            $this->$cmd();
-                            break;
+                    default:
+                        $this->$cmd();
+                        break;
                 }
                 break;
         }
@@ -407,17 +407,21 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $pl = ilDigiLitPlugin::getInstance();
         $tpl->setTitle($title);
         $tpl->setDescription('');
-        $tpl->setTitleIcon(ilUtil::getImagePath(
-            'icon_xdgl.svg',
-            'Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit'
-        ));
+        $tpl->setTitleIcon(
+            ilUtil::getImagePath(
+                'icon_xdgl.svg',
+                'Customizing/global/plugins/Services/Repository/RepositoryObject/DigiLit'
+            )
+        );
     }
 
     public function infoScreen(): void
     {
         $info = new ilInfoScreenGUI($this);
         $info->addSection($this->txt('request_metadata'));
-        $xdglRequestUsage = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getInstanceByObjectId($this->obj_id);
+        $xdglRequestUsage = $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->getInstanceByObjectId(
+            $this->obj_id
+        );
         $xdglRequest = new xdglRequest($xdglRequestUsage->getRequestId());
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $xdglRequest, true, true);
         $xdglRequestFormGUI->fillForm();
@@ -432,13 +436,13 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $this->addInfoItems($info);
         $this->ctrl->forwardCommand($info);
     }
-    
-    protected function deleteConfirmedObjects() : void
+
+    protected function deleteConfirmedObjects(): void
     {
-         parent::deleteConfirmedObjects();
-         // TODO do we need to update something? did not happen in olders versions of the plugin
+        parent::deleteConfirmedObjects();
+        // TODO do we need to update something? did not happen in olders versions of the plugin
     }
-    
+
     public static function _goto(array $a_target): void
     {
         global $ilCtrl;
@@ -463,14 +467,12 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $configured_text = xdglConfig::getConfigValue(xdglConfig::F_MAX_REQ_TEXT);
         $max_amount_text = (empty($configured_text)) ?
             $this->plugin->txt('max_requests_text_default') :
-            $configured_text
-        ;
+            $configured_text;
 
         $request_ref_id = $this->getRequestedRefId();
         $back_to_link = (null === $request_ref_id) ?
             $this->ctrl->getLinkTargetByClass(ilDashboardGUI::class) :
-            ilLink::_getLink($request_ref_id)
-        ;
+            ilLink::_getLink($request_ref_id);
 
         $max_amount_text .= "<br /><br />";
         $max_amount_text .= $this->ui_renderer->render(
@@ -502,6 +504,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
 
     /**
      * Shows the configured "max digilits" text or a default one on the current page.
+     *
      * @return void
      */
     protected function showMaxDigiLitAmountToast()/* : void*/
@@ -509,14 +512,12 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $configured_text = xdglConfig::getConfigValue(xdglConfig::F_MAX_REQ_TEXT);
         $max_amount_text = (empty($configured_text)) ?
             $this->plugin->txt('max_requests_text_default') :
-            $configured_text
-        ;
+            $configured_text;
 
         $request_ref_id = $this->getRequestedRefId();
         $back_to_link = (null === $request_ref_id) ?
             $this->ctrl->getLinkTargetByClass(ilDashboardGUI::class) :
-            ilLink::_getLink($request_ref_id)
-        ;
+            ilLink::_getLink($request_ref_id);
 
         $max_amount_text .= "<br /><br />";
         $max_amount_text .= $this->ui_renderer->render(
@@ -548,7 +549,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      * @param int $ref_id
      * @return int
      */
-    protected function getDigiLitCountOf(/*int */$ref_id)/* : int*/
+    protected function getDigiLitCountOf(/*int */ $ref_id)/* : int*/
     {
         return count($this->tree->getChildsByType((int) $ref_id, ilDigiLitPlugin::PLUGIN_ID));
     }

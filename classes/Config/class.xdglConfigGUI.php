@@ -10,13 +10,12 @@
  */
 class xdglConfigGUI
 {
-
-    const CMD_STANDARD = 'configure';
-    const CMD_INDEX = 'index';
-    const CMD_CANCEL = 'cancel';
-    const CMD_SAVE = 'save';
-    const TAB_SETTINGS = 'settings';
-    const TAB_LIBRARIES = 'libraries';
+    public const CMD_STANDARD = 'configure';
+    public const CMD_INDEX = 'index';
+    public const CMD_CANCEL = 'cancel';
+    public const CMD_SAVE = 'save';
+    public const TAB_SETTINGS = 'settings';
+    public const TAB_LIBRARIES = 'libraries';
     /**
      * @var ilTabsGUI
      */
@@ -46,8 +45,8 @@ class xdglConfigGUI
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
     }
-    
-    public function executeCommand():void
+
+    public function executeCommand(): void
     {
         $cmd = $this->ctrl->getCmd();
         switch ($cmd) {
