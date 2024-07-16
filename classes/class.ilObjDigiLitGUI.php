@@ -273,12 +273,9 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
                             $this->tpl->show();
                         }
                         break;
-                    case self::CMD_CONFIRM_DELETE_OBJECT:
-                        $this->$cmd();
-                        break;
-                    case self::CMD_DELETE_DIGI_LIT:
-                        $this->confirmedDelete();
-                        break;
+                        default:
+                            $this->$cmd();
+                            break;
                 }
                 break;
         }
@@ -435,35 +432,13 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $this->addInfoItems($info);
         $this->ctrl->forwardCommand($info);
     }
-
-    public function confirmDeleteObject()
+    
+    protected function deleteConfirmedObjects() : void
     {
-        $a_val = array($_GET['ref_id']);
-        ilSession::set('saved_post', $a_val);
-        $ru = new ilRepUtilGUI($this);
-        if (!$ru->showDeleteConfirmation($a_val, false)) {
-            $this->redirectParentGui();
-        }
-        if (self::version()->is6()) {
-            $this->tpl->printToStdout();
-        } else {
-            $this->tpl->show();
-        }
+         parent::deleteConfirmedObjects();
+         // TODO do we need to update something? did not happen in olders versions of the plugin
     }
-
-    public function confirmedDelete(): void
-    {
-        if (isset($_POST['mref_id'])) {
-            $_SESSION['saved_post'] = array_unique(array_merge($_SESSION['saved_post'], $_POST['mref_id']));
-        }
-        $ref_id = $_SESSION['saved_post'][0];
-        $parent_ref_id = $this->getParentRefId($ref_id);
-        $ru = new ilRepUtilGUI($this);
-        $ru->deleteObjects(ilObjDigiLit::returnParentCrsRefId($_GET['ref_id']), ilSession::get('saved_post'));
-        ilSession::clear('saved_post');
-        ilUtil::redirect(ilLink::_getLink($parent_ref_id));
-    }
-
+    
     public static function _goto(array $a_target): void
     {
         global $ilCtrl;

@@ -72,7 +72,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $this->payment_enabled = false;
         $this->link_enabled = true;
         $this->info_screen_enabled = true;
-        $this->delete_enabled = false;
+        $this->delete_enabled = true;
 
         // Should be overwritten according to status
         $this->cut_enabled = false;
@@ -83,12 +83,6 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
                 'permission' => 'read',
                 'cmd' => ilObjDigiLitGUI::CMD_SEND_FILE,
                 'default' => true,
-            ),
-            array(
-                'txt' => $this->plugin->txt('common_cmd_delete'),
-                'permission' => 'delete',
-                'cmd' => ilObjDigiLitGUI::CMD_CONFIRM_DELETE_OBJECT,
-                'default' => false,
             )
         );
 
