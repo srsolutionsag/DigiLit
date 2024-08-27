@@ -355,7 +355,7 @@ class xdglRequestGUI
         $form->setFormAction($this->ctrl->getFormAction($this));
         $form->setTitle($this->pl->txt('request_refuse'));
 
-        $te = new ilTextareaInputGUI($this->pl->txt('request_refuse_reason'), self::F_REASON);
+        $te = new ilTextAreaInputGUI($this->pl->txt('request_refuse_reason'), self::F_REASON);
         $te->setCols(100);
         $te->setRequired(true);
         $te->setRows(10);
