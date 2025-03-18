@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 namespace srag\Plugins\DigiLit\Menu;
 
 use ilDigiLitPlugin;
@@ -33,12 +41,8 @@ class Menu extends AbstractStaticPluginMainMenuProvider
             $this->symbol(
                 $this->mainmenu->topParentItem($this->if->identifier(ilDigiLitPlugin::PLUGIN_ID . "_top"))
                                ->withTitle(ilDigiLitPlugin::PLUGIN_NAME)
-                               ->withAvailableCallable(function (): bool {
-                                   return true;
-                               })
-                               ->withVisibilityCallable(function (): bool {
-                                   return ilObjDigiLitAccess::hasAccessToMainGUI();
-                               })
+                               ->withAvailableCallable(fn(): bool => true)
+                               ->withVisibilityCallable(fn(): bool => ilObjDigiLitAccess::hasAccessToMainGUI())
             )
         ];
     }
@@ -63,12 +67,8 @@ class Menu extends AbstractStaticPluginMainMenuProvider
                                        xdglMainGUI::class
                                    ])
                                )
-                               ->withAvailableCallable(function (): bool {
-                                   return true;
-                               })
-                               ->withVisibilityCallable(function (): bool {
-                                   return ilObjDigiLitAccess::hasAccessToMainGUI();
-                               })
+                               ->withAvailableCallable(fn(): bool => true)
+                               ->withVisibilityCallable(fn(): bool => ilObjDigiLitAccess::hasAccessToMainGUI())
             )
         ];
     }
@@ -81,7 +81,7 @@ class Menu extends AbstractStaticPluginMainMenuProvider
     protected function symbol(AbstractBaseItem $entry): AbstractBaseItem
     {
         if (self::version()->is6()) {
-            $entry = $entry->withSymbol(
+            return $entry->withSymbol(
                 self::dic()->ui()->factory()->symbol()->icon()->standard(
                     Standard::FILE,
                     ilDigiLitPlugin::PLUGIN_NAME

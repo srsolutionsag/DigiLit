@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 use srag\DIC\DigiLit\DICTrait;
 
 /**
@@ -10,29 +18,17 @@ use srag\DIC\DigiLit\DICTrait;
 class xdglSearchFormGUI extends ilPropertyFormGUI
 {
     use DICTrait;
-
-    /**
-     * @var xdglSearchGUI
-     */
-    protected $parent_gui;
-    /**
-     * @var ilObjDigiLitAccess
-     */
-    protected $access;
-    /**
-     * @var ilDigiLitPlugin
-     */
-    protected $pl;
+    protected \ilObjDigiLitAccess $access;
+    protected \ilDigiLitPlugin $pl;
 
     /**
      * xdglSearchFormGUI constructor.
      *
      * @param xdglSearchGUI $parent_gui
      */
-    public function __construct(xdglSearchGUI $parent_gui)
+    public function __construct(protected \xdglSearchGUI $parent_gui)
     {
 
-        $this->parent_gui = $parent_gui;
         $this->access = new ilObjDigiLitAccess();
         $this->pl = ilDigiLitPlugin::getInstance();
         parent::__construct();
@@ -40,7 +36,7 @@ class xdglSearchFormGUI extends ilPropertyFormGUI
         $this->initForm();
     }
 
-    public function initForm()
+    public function initForm(): void
     {
         $this->setTarget('_top');
         $this->setTitle($this->pl->txt('search_literature'));

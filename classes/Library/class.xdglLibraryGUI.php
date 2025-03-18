@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglLibraryGUI
  *
@@ -24,14 +32,13 @@ class xdglLibraryGUI
     public const CMD_ADD = 'add';
     public const CMD_PERFORM_LIBRARY_ASSIGNEMENT = 'performLibraryAssignment';
     public const CMD_GET_AJAX_DATA = 'getAjaxData';
+    private ilGlobalTemplateInterface $tpl;
+    private ilDigiLitPlugin $pl;
     /**
      * @var ilCtrl
      */
     protected $ctrl;
-    /**
-     * @var xdglLibrary
-     */
-    protected $library;
+    protected ?\ActiveRecord $library;
     /**
      * @var ilTabsGUI
      */
@@ -43,7 +50,7 @@ class xdglLibraryGUI
         global $DIC;
         global $tpl, $ilCtrl, $ilTabs;
         $this->main_tpl = $DIC->ui()->mainTemplate();
-        $this->tpl = $tpl;
+        $this->tpl = $this->main_tpl;
         $this->tabs_gui = $ilTabs;
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
@@ -53,17 +60,15 @@ class xdglLibraryGUI
     /**
      * @return bool
      */
-    public function executeCommand()
+    public function executeCommand(): ?bool
     {
         $this->ctrl->saveParameter($this, self::XDGL_LIB_ID);
         $this->ctrl->saveParameter($this, xdglRequestGUI::XDGL_ID);
 
-        switch ($this->ctrl->getNextClass()) {
-            case 'xdgllibrariangui':
-                $xdglLibrarianGUI = new xdglLibrarianGUI();
-                $this->ctrl->forwardCommand($xdglLibrarianGUI);
-
-                return;
+        if ($this->ctrl->getNextClass() === 'xdgllibrariangui') {
+            $xdglLibrarianGUI = new xdglLibrarianGUI();
+            $this->ctrl->forwardCommand($xdglLibrarianGUI);
+            return null;
         }
 
         $cmd = $this->ctrl->getCmd(self::CMD_STANDARD);

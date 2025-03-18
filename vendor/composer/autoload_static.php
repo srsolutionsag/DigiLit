@@ -6,31 +6,31 @@ namespace Composer\Autoload;
 
 class ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed
 {
-    public static $prefixLengthsPsr4 = array(
-        's' =>
-        array(
+    public static $prefixLengthsPsr4 = array (
+        's' => 
+        array (
             'srag\\Plugins\\DigiLit\\' => 21,
             'srag\\LibrariesNamespaceChanger\\' => 31,
             'srag\\DIC\\DigiLit\\' => 17,
         ),
     );
 
-    public static $prefixDirsPsr4 = array(
-        'srag\\Plugins\\DigiLit\\' =>
-        array(
+    public static $prefixDirsPsr4 = array (
+        'srag\\Plugins\\DigiLit\\' => 
+        array (
             0 => __DIR__ . '/../..' . '/src',
         ),
-        'srag\\LibrariesNamespaceChanger\\' =>
-        array(
+        'srag\\LibrariesNamespaceChanger\\' => 
+        array (
             0 => __DIR__ . '/..' . '/srag/librariesnamespacechanger/src',
         ),
-        'srag\\DIC\\DigiLit\\' =>
-        array(
+        'srag\\DIC\\DigiLit\\' => 
+        array (
             0 => __DIR__ . '/..' . '/srag/dic/src',
         ),
     );
 
-    public static $classMap = array(
+    public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'ilDigiLitConfigGUI' => __DIR__ . '/../..' . '/classes/class.ilDigiLitConfigGUI.php',
         'ilDigiLitPlugin' => __DIR__ . '/../..' . '/classes/class.ilDigiLitPlugin.php',
@@ -75,6 +75,7 @@ class ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed
         'xdglConfig' => __DIR__ . '/../..' . '/classes/Config/class.xdglConfig.php',
         'xdglConfigFormGUI' => __DIR__ . '/../..' . '/classes/Config/class.xdglConfigFormGUI.php',
         'xdglConfigGUI' => __DIR__ . '/../..' . '/classes/Config/class.xdglConfigGUI.php',
+        'xdglConfigRepository' => __DIR__ . '/../..' . '/classes/Config/interface.xdglConfigRepository.php',
         'xdglLibrarian' => __DIR__ . '/../..' . '/classes/Librarian/class.xdglLibrarian.php',
         'xdglLibrarianGUI' => __DIR__ . '/../..' . '/classes/Librarian/class.xdglLibrarianGUI.php',
         'xdglLibrary' => __DIR__ . '/../..' . '/classes/Library/class.xdglLibrary.php',
@@ -103,6 +104,7 @@ class ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed
             $loader->prefixLengthsPsr4 = ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed::$prefixDirsPsr4;
             $loader->classMap = ComposerStaticInitfc153e3b3468af7e75c1c26c68b008ed::$classMap;
+
         }, null, ClassLoader::class);
     }
 }

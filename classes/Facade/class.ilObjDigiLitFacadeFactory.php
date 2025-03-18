@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 use srag\Plugins\DigiLit\Interfaces\Facade\ilObjDigiLitFacadeInterface;
 
 /**
@@ -9,10 +17,7 @@ use srag\Plugins\DigiLit\Interfaces\Facade\ilObjDigiLitFacadeInterface;
  */
 class ilObjDigiLitFacadeFactory implements ilObjDigiLitFacadeInterface
 {
-    /**
-     * @var xdglRequestUsageFactory
-     */
-    protected $request_usage_factory;
+    protected \xdglRequestUsageFactory $request_usage_factory;
 
     /**
      * ilObjDigiLitFacadeFactory constructor.
@@ -25,7 +30,7 @@ class ilObjDigiLitFacadeFactory implements ilObjDigiLitFacadeInterface
     /**
      * @inheritdoc
      */
-    public function requestUsageFactory()
+    public function requestUsageFactory(): \xdglRequestUsageFactory
     {
         return $this->request_usage_factory;
     }

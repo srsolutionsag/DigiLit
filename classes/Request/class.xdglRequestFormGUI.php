@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * GUI-Class xdglRequestFormGUI
  *
@@ -24,7 +32,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     public const F_EDITION_RELEVANT = 'edition_relevant';
     public const F_ISSN = 'issn';
     public const REGEX_MAX_FOUR_DIGITS = '/^[0-9]{0,4}$/i';
-    public const REGEX_FOUR_DIGITS_ONLY = '/^[0-9]{4}$/';
+    public const REGEX_FOUR_DIGITS_ONLY = '/^\d{4}$/';
     public const F_CRS_REF_ID = 'crs_ref_id';
     public const F_COUNT = 'count';
     public const F_REQUESTER_FULLNAME = 'requester_fullname';
@@ -36,18 +44,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     public const F_NOTICE = 'notice';
     public const F_INTERNAL_NOTICE = 'internal_notice';
     private bool $is_new;
-    private bool $view;
-    private bool $infopage;
-    protected \xdglRequest $request;
-    /**
-     * @var ilObjDigiLitGUI
-     */
-    protected $parent_gui;
     protected \ilDigiLitPlugin $pl;
-    /**
-     * @var bool
-     */
-    protected $external = true;
 
     /**
      * @param xdglRequestGUI $parent_gui
@@ -57,23 +54,19 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
      *
      * @param bool           $infopage
      *
+     * @param bool $external
      */
-    public function __construct($parent_gui, xdglRequest $request, $view = false, $infopage = false, $external = true)
+    public function __construct(protected $parent_gui, protected \xdglRequest $request, private bool $view = false, private bool $infopage = false, protected $external = true)
     {
         parent::__construct();
         global $ilCtrl, $lng;
-        $this->request = $request;
-        $this->parent_gui = $parent_gui;
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
-        $this->ctrl->saveParameter($parent_gui, xdglRequestGUI::XDGL_ID);
-        $this->ctrl->saveParameter($parent_gui, 'new_type');
+        $this->ctrl->saveParameter($this->parent_gui, xdglRequestGUI::XDGL_ID);
+        $this->ctrl->saveParameter($this->parent_gui, 'new_type');
         $this->lng = $lng;
         $this->is_new = ($this->request->getId() == 0);
-        $this->view = $view;
-        $this->infopage = $infopage;
-        $this->external = $external;
-        if ($view) {
+        if ($this->view) {
             $this->initView();
         } else {
             $this->initForm();
@@ -101,11 +94,11 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         return $ilPropertyFormGUI;
     }
 
-    public function addToInfoScreen(ilInfoScreenGUI $ilInfoScreenGUI): void
+    public function addToInfoScreen(ilInfoScreenGUI $ilInfoScreenGUI) : void
     {
     }
 
-    protected function initView()
+    protected function initView() : void
     {
         if (!$this->infopage) {
             $te = new ilNonEditableValueGUI($this->txt(self::F_REQUESTER_FULLNAME), self::F_REQUESTER_FULLNAME);
@@ -135,7 +128,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         }
     }
 
-    protected function initForm()
+    protected function initForm() : void
     {
         $this->setTarget('_top');
         $this->setFormAction($this->ctrl->getFormAction($this->parent_gui));
@@ -244,7 +237,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     public function fillFormRandomized($ref_id = null): void
     {
         if ($ref_id) {
-            $this->request->setCrsRefId($ref_id);
+            $this->request->withCrsRefId($ref_id);
         }
         $array = [self::F_AUTHOR => 'Author Name',
                   self::F_TITLE => 'Article Name',
@@ -269,7 +262,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     public function fillForm($ref_id = null): void
     {
         if ($ref_id) {
-            $this->request->setCrsRefId($ref_id);
+            $this->request->withCrsRefId($ref_id);
         }
         $ilObjUserRequester = new ilObjUser($this->request->getRequesterUsrId());
         $ilObjUserModified = new ilObjUser($this->request->getLastModifiedByUsrId());
@@ -355,7 +348,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $this->request->setIssn($this->getInput(self::F_ISSN));
 
         if ($this->is_new && $ref_id) {
-            $this->request->setCrsRefId($ref_id);
+            $this->request->withCrsRefId($ref_id);
         }
 
         return true;
@@ -366,7 +359,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
      *
      * @return string
      */
-    protected function txt($key)
+    protected function txt(string $key): string
     {
         return $this->pl->txt('request_' . $key);
     }
@@ -380,7 +373,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
             return false;
         }
         if ($this->request->getId() > 0) {
-            $this->request->update();
+            $this->request->updateInternal();
         } else {
             $this->request->create();
             xdglNotification::sendNew($this->request);

@@ -50,6 +50,7 @@ return array(
     'xdglConfig' => $baseDir . '/classes/Config/class.xdglConfig.php',
     'xdglConfigFormGUI' => $baseDir . '/classes/Config/class.xdglConfigFormGUI.php',
     'xdglConfigGUI' => $baseDir . '/classes/Config/class.xdglConfigGUI.php',
+    'xdglConfigRepository' => $baseDir . '/classes/Config/interface.xdglConfigRepository.php',
     'xdglLibrarian' => $baseDir . '/classes/Librarian/class.xdglLibrarian.php',
     'xdglLibrarianGUI' => $baseDir . '/classes/Librarian/class.xdglLibrarianGUI.php',
     'xdglLibrary' => $baseDir . '/classes/Library/class.xdglLibrary.php',

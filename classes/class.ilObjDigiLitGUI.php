@@ -1,26 +1,14 @@
 <?php
-/*
-    +-----------------------------------------------------------------------------+
-    | ILIAS open source                                                           |
-    +-----------------------------------------------------------------------------+
-    | Copyright (c) 1998-2009 ILIAS open source, University of Cologne            |
-    |                                                                             |
-    | This program is free software; you can redistribute it and/or               |
-    | modify it under the terms of the GNU General Public License                 |
-    | as published by the Free Software Foundation; either version 2              |
-    | of the License, or (at your option) any later version.                      |
-    |                                                                             |
-    | This program is distributed in the hope that it will be useful,             |
-    | but WITHOUT ANY WARRANTY; without even the implied warranty of              |
-    | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               |
-    | GNU General Public License for more details.                                |
-    |                                                                             |
-    | You should have received a copy of the GNU General Public License           |
-    | along with this program; if not, write to the Free Software                 |
-    | Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA. |
-    +-----------------------------------------------------------------------------+
-*/
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
+use ILIAS\GlobalScreen\Scope\Layout\MetaContent\MetaContent;
 use srag\DIC\DigiLit\DICTrait;
 
 /**
@@ -86,15 +74,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      */
     protected $ilObjDigiLitFacadeFactory;
     /**
-     * @var \ILIAS\UI\Factory
-     */
-    protected $ui_factory;
-    /**
-     * @var \ILIAS\UI\Renderer
-     */
-    protected $ui_renderer;
-    /**
-     * @var \ILIAS\GlobalScreen\Scope\Layout\MetaContent\MetaContent
+     * @var MetaContent
      */
     protected $meta;
 
@@ -130,7 +110,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      * @param ilObject $newObj
      * @param bool     $only_parent_func
      */
-    //    protected function afterSave(ilObject $new_object): void
+    //    protected function afterSave(ilObject $new_object)
     //    {
     //        global $DIC;
     //        $args = func_get_args();
@@ -153,15 +133,11 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @param int $ref_id
      */
-    protected function isDigiLitObject($ref_id)
+    protected function isDigiLitObject(int $ref_id): bool
     {
         $obj_id = ilObject2::_lookupObjectId($ref_id);
         $ilObjDigiLit_rec = ilObjDigiLit::getObjectById($obj_id);
-        if ($ilObjDigiLit_rec['type'] == self::getType()) {
-            return true;
-        }
-
-        return false;
+        return $ilObjDigiLit_rec['type'] == self::getType();
     }
 
     public function executeCommand(): void
@@ -289,7 +265,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         return self::CMD_REDIRECT_PARENT_GUI;
     }
 
-    public function redirectParentGui()
+    public function redirectParentGui(): void
     {
         ilUtil::redirect(ilLink::_getLink($this->getParentRefId()));
     }
@@ -297,7 +273,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @return int
      */
-    public function getParentRefId($ref_id = null)
+    public function getParentRefId($ref_id = null): ?int
     {
         global $tree;
         /**
@@ -316,10 +292,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     public function getStandardCmd(): string
     {
         return self::CMD_SEND_FILE;
-    }
-
-    protected function setTabs(): void
-    {
     }
 
     /**
@@ -382,7 +354,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @description provide file as a download
      */
-    protected function sendFile()/*: void*/
+    protected function sendFile()
     {
         global $lng;
         if (ilObjDigiLitAccess::hasAccessToDownload($this->ref_id)) {
@@ -401,7 +373,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @param string $title
      */
-    public static function initHeader($title)
+    public static function initHeader($title): void
     {
         global $tpl;
         $pl = ilDigiLitPlugin::getInstance();
@@ -462,7 +434,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @return void
      */
-    protected function showMaxDigiLitAmountModal()/* : void*/
+    protected function showMaxDigiLitAmountModal()
     {
         $configured_text = xdglConfig::getConfigValue(xdglConfig::F_MAX_REQ_TEXT);
         $max_amount_text = (empty($configured_text)) ?
@@ -507,7 +479,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      *
      * @return void
      */
-    protected function showMaxDigiLitAmountToast()/* : void*/
+    protected function showMaxDigiLitAmountToast()
     {
         $configured_text = xdglConfig::getConfigValue(xdglConfig::F_MAX_REQ_TEXT);
         $max_amount_text = (empty($configured_text)) ?
@@ -537,7 +509,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     /**
      * @return bool
      */
-    protected function isMaxDigiLitAmountReached()/* : bool*/
+    protected function isMaxDigiLitAmountReached(): bool/* : bool*/
     {
         return (
             $this->getDigiLitCountOf($this->getRequestedRefId()) >=
@@ -549,7 +521,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      * @param int $ref_id
      * @return int
      */
-    protected function getDigiLitCountOf(/*int */ $ref_id)/* : int*/
+    protected function getDigiLitCountOf(/*int */ $ref_id): int/* : int*/
     {
         return count($this->tree->getChildsByType((int) $ref_id, ilDigiLitPlugin::PLUGIN_ID));
     }

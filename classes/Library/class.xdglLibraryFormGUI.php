@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglLibraryFormGUI
  *
@@ -9,21 +17,12 @@
 class xdglLibraryFormGUI extends ilPropertyFormGUI
 {
     public bool $is_new;
-    /**
-     * @var bool|mixed
-     */
-    public $view;
     public const F_TITLE = 'title';
     public const F_DESCRIPTION = 'description';
     public const F_EMAIL = 'email';
     public const F_LIBRARIAN_COUNT = 'librarian_count';
     public const F_REQUEST_COUNT = 'request_count';
     public const F_ACTIVE = 'active';
-    protected \xdglLibrary $library;
-    /**
-     * @var xdglLibraryGUI
-     */
-    protected $parent_gui;
     protected \ilDigiLitPlugin $pl;
 
     /**
@@ -31,18 +30,15 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
      * @param xdglLibrary    $library
      * @param bool           $view
      */
-    public function __construct($parent_gui, xdglLibrary $library, $view = false)
+    public function __construct(protected $parent_gui, protected \xdglLibrary $library, public $view = false)
     {
         parent::__construct();
         global $ilCtrl;
-        $this->library = $library;
-        $this->parent_gui = $parent_gui;
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
-        $this->ctrl->saveParameter($parent_gui, xdglLibraryGUI::XDGL_LIB_ID);
+        $this->ctrl->saveParameter($this->parent_gui, xdglLibraryGUI::XDGL_LIB_ID);
         $this->is_new = ($this->library->getId() == 0);
-        $this->view = $view;
-        if ($view) {
+        if ($this->view) {
             $this->initView();
         } else {
             $this->initForm();
@@ -72,7 +68,7 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
      *
      * @return string
      */
-    protected function txt($key)
+    protected function txt(string $key): string
     {
         return $this->pl->txt('library_' . $key);
     }

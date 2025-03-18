@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Form-Class xdglConfigFormGUI
  *
@@ -12,17 +20,15 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
     public const A_COLS = 60;
     public const A_ROWS = 5;
     public const F_LIMIT = 'limit';
-    protected \xdglConfigGUI $parent_gui;
     private \ilDigiLitPlugin $pl;
 
     /**
      * @param xdglConfigGUI $parent_gui
      */
-    public function __construct(xdglConfigGUI $parent_gui)
+    public function __construct(protected \xdglConfigGUI $parent_gui)
     {
         parent::__construct();
         global $ilCtrl;
-        $this->parent_gui = $parent_gui;
         $this->ctrl = $ilCtrl;
         $this->pl = ilDigiLitPlugin::getInstance();
         $this->setFormAction($this->ctrl->getFormAction($this->parent_gui));
@@ -34,7 +40,7 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
      *
      * @return string
      */
-    public function txt($field)
+    public function txt(string $field): string
     {
         return $this->pl->txt('admin_' . $field);
     }
@@ -270,7 +276,7 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
      *
      * @return bool
      */
-    public static function checkItem($item)
+    public static function checkItem($item): bool
     {
         return !$item instanceof ilFormSectionHeaderGUI;
     }
@@ -287,7 +293,7 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
      *
      * @return array
      */
-    public static function getRoles($filter, $with_text = true)
+    public static function getRoles($filter, $with_text = true): array
     {
         global $rbacreview;
         $opt = [];
@@ -298,9 +304,8 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
         }
         if ($with_text) {
             return $opt;
-        } else {
-            return $role_ids;
         }
+        return $role_ids;
     }
 
     /**
@@ -308,7 +313,7 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
      *
      * @return string
      */
-    public function getPlaceHoldersFormatted(array $placeholders)
+    public function getPlaceHoldersFormatted(array $placeholders): string
     {
         return $this->txt('placeholders') . ': [' . implode('] [', $placeholders) . ']';
     }

@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglLibrary
  *
@@ -111,7 +119,7 @@ class xdglLibrary extends ActiveRecord
     /**
      * @return xdglLibrary
      */
-    public static function getPrimary()
+    public static function getPrimary(): ?\ActiveRecord
     {
         /**
          * @var xdglLibrary $res
@@ -124,7 +132,7 @@ class xdglLibrary extends ActiveRecord
      *
      * @return array
      */
-    public static function getLibraryIdsForUser(ilObjUser $ilObjUser)
+    public static function getLibraryIdsForUser(ilObjUser $ilObjUser): array
     {
         return xdglLibrarian::where(['usr_id' => $ilObjUser->getId()])->getArray(null, 'library_id');
     }
@@ -183,15 +191,15 @@ class xdglLibrary extends ActiveRecord
     /**
      * @return bool
      */
-    public function delete()
+    public function delete(): void
     {
         if ($this->getIsPrimary() !== 0) {
-            return false;
+            return;
         }
         if (self::where(['is_primary' => 1])->count() == 0) {
             $this->makePrimary();
 
-            return false;
+            return;
         }
         parent::delete();
     }
@@ -207,10 +215,8 @@ class xdglLibrary extends ActiveRecord
         $this->update();
     }
 
-    /**
-     * @return bool
-     */
-    public function getRequestCount()
+
+    public function getRequestCount(): ?int
     {
         static $count = null;
         if ($count === null) {
@@ -220,9 +226,7 @@ class xdglLibrary extends ActiveRecord
         return $count;
     }
 
-    /**
-     * @return bool
-     */
+
     public function getLibrarianCount(): int
     {
         return count($this->getLibrarians());

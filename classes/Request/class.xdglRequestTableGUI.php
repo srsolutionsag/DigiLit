@@ -1,6 +1,12 @@
 <?php
 
-/* Copyright (c) 1998-2009 ILIAS open source, Extended GPL, see docs/LICENSE */
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
 /**
  * Class xdglRequestTableGUI
@@ -79,7 +85,7 @@ class xdglRequestTableGUI extends ilTable2GUI
         $this->addActionMenu($a_set);
     }
 
-    protected function initColums()/*: void*/
+    protected function initColums()
     {
         //		$this->addColumn($this->pl->txt('request_ext_id'), NULL);
         $this->addColumn($this->pl->txt('request_ext_id'), 'ext_id');
@@ -95,13 +101,13 @@ class xdglRequestTableGUI extends ilTable2GUI
         $this->addColumn($this->pl->txt('request_assigned_librarian'), 'usr_data_2_email');
         $this->addColumn($this->pl->txt('number_of_usages'), 'number_of_usages');
         //		}
-        $this->addColumn($this->pl->txt('common_actions'));
+        $this->addColumn($this->pl->txt('common_actions'), '', '100px');
     }
 
     /**
      * @param array $a_set
      */
-    protected function addActionMenu($a_set)
+    protected function addActionMenu(array $a_set)
     {
         $current_selection_list = new ilAdvancedSelectionListGUI();
         $current_selection_list->setListTitle($this->pl->txt('common_actions'));
@@ -271,7 +277,7 @@ class xdglRequestTableGUI extends ilTable2GUI
                         $xdglRequestList->where(['librarian_id' => $value]);
                         break;
                     case 'number_of_usages':
-                        $start_between = substr($value, 0, strpos($value, '-'));
+                        $start_between = substr((string) $value, 0, strpos((string) $value, '-'));
                         $end_between = str_replace($start_between . '-', '', $value);
 
                         $h = new arHaving();
@@ -329,7 +335,7 @@ class xdglRequestTableGUI extends ilTable2GUI
 
         if ($this->has_valid_regex) {
             $regex = $this->regex;
-            preg_match('/\/\((.*)\)\//', $regex, $matches);
+            preg_match('/\/\((.*)\)\//', (string) $regex, $matches);
             $sel->setFieldName(
                 'CASE object_data.title REGEXP "' . $matches[1] . '"
 				WHEN "1" THEN CONCAT(SUBSTRING_INDEX(object_data.title, " ", 1), "-", LPAD(' . xdglRequest::TABLE_NAME . '.id, 6, 0))
@@ -380,7 +386,7 @@ class xdglRequestTableGUI extends ilTable2GUI
         $item->readFromSession();
         if ($item instanceof ilCheckboxInputGUI) {
             $this->filter[$item->getPostVar()] = $item->getChecked();
-        } elseif ($item instanceof ilSelectInputGUI && $item->getPostVar() == 'number_of_usages') {
+        } elseif ($item instanceof ilSelectInputGUI && $item->getPostVar() === 'number_of_usages') {
             if (isset($_POST['number_of_usages'])) {
                 $item->setValue($_POST['number_of_usages']);
             }

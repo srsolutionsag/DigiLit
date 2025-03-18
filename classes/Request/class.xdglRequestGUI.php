@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * GUI-Class xdglRequestGUI
  *
@@ -34,6 +42,7 @@ class xdglRequestGUI
     public const CMD_RESET_FILTER = 'resetFilter';
     public const CMD_SANDBOX = 'sandbox';
     public const F_REASON = 'reason';
+    private ilDigiLitPlugin $pl;
     /**
      * @var ilTabsGUI
      */
@@ -69,14 +78,8 @@ class xdglRequestGUI
      * TODO: What?
      */
     protected $parent_gui;
-    /**
-     * @var xdglRequest
-     */
-    protected $xdglRequest;
-    /**
-     * @var ilObjDigiLitFacadeFactory
-     */
-    protected $ilObjDigiLitFacadeFactory;
+    protected ?\ActiveRecord $xdglRequest;
+    protected \ilObjDigiLitFacadeFactory $ilObjDigiLitFacadeFactory;
 
     public function __construct()
     {
@@ -92,9 +95,7 @@ class xdglRequestGUI
         $this->ctrl->saveParameter($this, self::XDGL_ID);
     }
 
-    /**
-     * @return bool
-     */
+
     public function executeCommand(): void
     {
         ilObjDigiLitAccess::isManager(true);
@@ -138,7 +139,7 @@ class xdglRequestGUI
         $this->tpl->setContent($xdglRequestTableGUI->getHTML());
     }
 
-    protected function applyFilter(): void
+    protected function applyFilter()
     {
         ilObjDigiLitAccess::isManager(true);
         $tableGui = new xdglRequestTableGUI($this, self::CMD_INDEX);
@@ -147,7 +148,7 @@ class xdglRequestGUI
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
 
-    protected function resetFilter(): void
+    protected function resetFilter()
     {
         ilObjDigiLitAccess::isManager(true);
         $tableGui = new xdglRequestTableGUI($this, self::CMD_INDEX);
@@ -186,7 +187,7 @@ class xdglRequestGUI
         }
     }
 
-    protected function save(): void
+    protected function save()
     {
         ilObjDigiLitAccess::isManager(true);
         $xdglRequestFormGUI = new xdglRequestFormGUI($this, $this->xdglRequest);
@@ -200,14 +201,14 @@ class xdglRequestGUI
         }
     }
 
-    protected function confirmRefuse(): void
+    protected function confirmRefuse()
     {
         ilObjDigiLitAccess::isManager(true);
         $form = $this->initRefuseForm();
         $this->tpl->setContent($form->getHTML());
     }
 
-    protected function changeStatusToRefused(): void
+    protected function changeStatusToRefused()
     {
         ilObjDigiLitAccess::isManager(true);
         $form = $this->initRefuseForm();
@@ -216,7 +217,7 @@ class xdglRequestGUI
             $this->xdglRequest->setRejectionReason($form->getInput(self::F_REASON));
             $this->xdglRequest->setStatus(xdglRequest::STATUS_REFUSED);
             $this->xdglRequest->setLibrarianId($ilUser->getId());
-            $this->xdglRequest->update();
+            $this->xdglRequest->updateInternal();
             xdglNotification::sendRejected($this->xdglRequest);
             $this->ctrl->setParameter($this, self::XDGL_ID, null);
             $this->ctrl->redirect($this, self::CMD_INDEX);
@@ -226,32 +227,32 @@ class xdglRequestGUI
         }
     }
 
-    protected function changeStatusToWip(): void
+    protected function changeStatusToWip()
     {
         global $ilUser;
         ilObjDigiLitAccess::isManager(true);
         $this->xdglRequest->setStatus(xdglRequest::STATUS_IN_PROGRRESS);
         $this->xdglRequest->setLibrarianId($ilUser->getId());
-        $this->xdglRequest->update();
+        $this->xdglRequest->updateInternal();
         $this->ctrl->setParameter($this, self::XDGL_ID, null);
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
 
-    protected function selectFile(): void
+    protected function selectFile()
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
         $this->tpl->setContent($upload_form->getHTML());
     }
 
-    protected function replaceFile(): void
+    protected function replaceFile()
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
         $this->tpl->setContent($upload_form->getHTML());
     }
 
-    protected function upload(): void
+    protected function upload()
     {
         ilObjDigiLitAccess::isManager(true);
         $upload_form = new xdglUploadFormGUI($this, $this->xdglRequest);
@@ -313,6 +314,7 @@ class xdglRequestGUI
                 )
                 . "</pre>"
             );
+            $ilConfirmationGUI->setConfirm($this->pl->txt('delete_request'), self::CMD_PERFORM_DELETE_REQUEST);
         } else {
             $ilConfirmationGUI->setHeaderText($this->pl->txt('msg_request_delete'));
             $ilConfirmationGUI->setConfirm($this->pl->txt('delete_request'), self::CMD_PERFORM_DELETE_REQUEST);
@@ -324,7 +326,7 @@ class xdglRequestGUI
     /**
      * @throws Exception
      */
-    protected function deleteRequest()
+    protected function deleteRequest(): void
     {
         ilObjDigiLitAccess::isManager(true);
         try {
@@ -332,7 +334,7 @@ class xdglRequestGUI
                 $this->xdglRequest->getId()
             );
             $this->xdglRequest->setStatus(xdglRequest::STATUS_DELETED);
-            $this->xdglRequest->update();
+            $this->xdglRequest->updateInternal();
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_deleted'), true);
         } catch (Exception $e) {
             $this->tpl->setOnScreenMessage('failure', $e->getMessage(), true);
@@ -340,16 +342,13 @@ class xdglRequestGUI
         $this->ctrl->redirect($this, self::CMD_INDEX);
     }
 
-    protected function downloadFile()
+    protected function downloadFile(): void
     {
         ilObjDigiLitAccess::isManager(true);
         $this->xdglRequest->deliverFile();
     }
 
-    /**
-     * @return ilPropertyFormGUI
-     */
-    protected function initRefuseForm()
+    protected function initRefuseForm(): \ilPropertyFormGUI
     {
         $form = new ilPropertyFormGUI();
         $form->setFormAction($this->ctrl->getFormAction($this));

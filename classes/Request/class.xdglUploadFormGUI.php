@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * GUI-Class xdglRequestFormGUI
  *
@@ -13,11 +21,6 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
 {
     public const F_FILE_UPLOAD = 'file_upload';
     protected bool $replace;
-    protected \xdglRequest $request;
-    /**
-     * @var ilObjDigiLitGUI
-     */
-    protected $parent_gui;
     protected \ilDigiLitPlugin $pl;
     /**
      * @var String
@@ -32,19 +35,17 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
      * @param xdglRequestGUI $parent_gui
      * @param xdglRequest    $request
      */
-    public function __construct($parent_gui, xdglRequest $request)
+    public function __construct(protected $parent_gui, protected \xdglRequest $request)
     {
         parent::__construct();
         global $ilCtrl;
-        $this->request = $request;
-        $this->parent_gui = $parent_gui;
         $this->ctrl = $ilCtrl;
         $this->replace = $this->request->fileExists();
         $this->pl = ilDigiLitPlugin::getInstance();
         if ($_GET['rl'] == 'true') {
             $this->pl->updateLanguageFiles();
         }
-        $this->ctrl->saveParameter($parent_gui, xdglRequestGUI::XDGL_ID);
+        $this->ctrl->saveParameter($this->parent_gui, xdglRequestGUI::XDGL_ID);
         $this->initForm();
     }
 
@@ -95,7 +96,7 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         if ($this->request->uploadFileFromForm($this)) {
             global $ilUser;
             $this->request->setLibrarianId($ilUser->getId());
-            $this->request->update();
+            $this->request->updateInternal();
             $this->global_tpl->setOnScreenMessage('success', $this->pl->txt('msg_success_upload'), true);
             xdglNotification::sendUploaded($this->request);
 

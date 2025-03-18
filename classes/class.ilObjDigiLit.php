@@ -1,25 +1,12 @@
 <?php
-/*
-    +-----------------------------------------------------------------------------+
-    | ILIAS open source                                                           |
-    +-----------------------------------------------------------------------------+
-    | Copyright (c) 1998-2009 ILIAS open source, University of Cologne            |
-    |                                                                             |
-    | This program is free software; you can redistribute it and/or               |
-    | modify it under the terms of the GNU General Public License                 |
-    | as published by the Free Software Foundation; either version 2              |
-    | of the License, or (at your option) any later version.                      |
-    |                                                                             |
-    | This program is distributed in the hope that it will be useful,             |
-    | but WITHOUT ANY WARRANTY; without even the implied warranty of              |
-    | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               |
-    | GNU General Public License for more details.                                |
-    |                                                                             |
-    | You should have received a copy of the GNU General Public License           |
-    | along with this program; if not, write to the Free Software                 |
-    | Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA. |
-    +-----------------------------------------------------------------------------+
-*/
+
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
 /**
  * Class ilObjDigiLit
@@ -63,14 +50,14 @@ class ilObjDigiLit extends ilObjectPlugin
             $request = xdglRequest::find($request_usage->getRequestId());
             try {
                 $request->deleteFile();
-            } catch (Throwable $t) {
+            } catch (Throwable) {
             }
             $request->delete();
         }
         $request_usage->delete();
     }
 
-    protected function doCloneObject(ilObject2 $new_obj, int $a_target_id, ?int $a_copy_id = null): void
+    protected function doCloneObject(ilObject2 $new_obj, int $a_target_id, /*?int*/ $a_copy_id = null): void
     {
         $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
         $xdglRequestUsage = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getInstanceByObjectId($this->getId());
@@ -91,7 +78,7 @@ class ilObjDigiLit extends ilObjectPlugin
          * @var ilTree $tree
          */
         $pl = ilDigiLitPlugin::getInstance();
-        while (ilObject2::_lookupType($ref_id, true) != 'crs') {
+        while (ilObject2::_lookupType($ref_id, true) !== 'crs') {
             if ($ref_id == 1) {
                 $main_tpl->setOnScreenMessage('failure', $pl->txt("course_needed"), true);
                 ilUtil::redirect('/');
@@ -112,7 +99,7 @@ class ilObjDigiLit extends ilObjectPlugin
         return $obj_rec;
     }
 
-    public static function updateObjDigiLitTitle($ilObjDigiLit_rec)
+    public static function updateObjDigiLitTitle(array $ilObjDigiLit_rec): void
     {
         global $ilDB;
         $ilDB->manipulate(

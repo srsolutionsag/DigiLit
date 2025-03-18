@@ -1,10 +1,20 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
+/**
+ * @noRector
+ */
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use srag\DIC\DigiLit\DICTrait;
 use srag\Plugins\DigiLit\Menu\Menu;
-use ILIAS\GlobalScreen\Provider\PluginProviderCollection;
 
 /**
  * DigiLit repository object plugin
@@ -25,31 +35,29 @@ class ilDigiLitPlugin extends ilRepositoryObjectPlugin
 
     private static ?ilDigiLitPlugin $instance = null;
 
-    public function getGlobalScreenProviderCollection(): PluginProviderCollection
-    {
-        global $DIC;
-        $collection = new PluginProviderCollection();
-        $collection->setMainBarProvider(
-            new Menu($DIC, $this)
-        );
-        return $collection;
-    }
-
+    /**
+     * @deprecated
+     */
     public static function getInstance(): self
     {
         if (!self::$instance instanceof self) {
             global $DIC;
-            // ILIAS 8
-            if (isset($DIC['component.factory']) && $DIC['component.factory'] instanceof ilComponentFactory) {
-                $component_factory = $DIC['component.factory'];
-                self::$instance = $component_factory->getPlugin(self::PLUGIN_ID);
-            } // ILIAS 7
-            else {
-                self::$instance = new self();
-            }
+            $component_factory = $DIC['component.factory'];
+            self::$instance = $component_factory->getPlugin(self::PLUGIN_ID);
         }
 
         return self::$instance;
+    }
+
+    public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
+    {
+        global $DIC;
+        parent::__construct($db, $component_repository, $id);
+        if ($DIC->offsetExists('global_screen')) {
+            $this->provider_collection->setMainBarProvider(
+                new Menu($DIC, $this)
+            );
+        }
     }
 
     public function getPluginName(): string

@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglMultiUserInputGUI
  *
@@ -69,7 +77,7 @@ class xdglMultiUserInputGUI extends ilMultiSelectInputGUI
     public function __construct(string $title, string $post_var)
     {
         global $tpl, $ilUser, $lng;
-        if (substr($post_var, -2) != '[]') {
+        if (!(substr_compare($post_var, '[]', -strlen('[]')) === 0)) {
             $post_var .= '[]';
         }
         parent::__construct($title, $post_var);
@@ -114,17 +122,17 @@ class xdglMultiUserInputGUI extends ilMultiSelectInputGUI
         $val = parent::getValue();
         if (is_array($val)) {
             return $val;
-        } elseif (!$val) {
-            return [];
-        } else {
-            return explode(',', $val);
         }
+        if ($val === []) {
+            return [];
+        }
+        return explode(',', $val);
     }
 
     /**
      * @return array
      */
-    public function getSubItems()
+    public function getSubItems(): array
     {
         return [];
     }
@@ -291,13 +299,12 @@ class xdglMultiUserInputGUI extends ilMultiSelectInputGUI
      *
      * @return string the real postvar.
      */
-    protected function searchPostVar()
+    protected function searchPostVar(): string
     {
-        if (substr($this->getPostVar(), -2) == '[]') {
+        if (substr_compare($this->getPostVar(), '[]', -strlen('[]')) === 0) {
             return substr($this->getPostVar(), 0, -2);
-        } else {
-            return $this->getPostVar();
         }
+        return $this->getPostVar();
     }
 
     public function setValueByArray(array $a_values): void

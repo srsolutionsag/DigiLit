@@ -1,7 +1,14 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 use srag\DIC\DigiLit\DICTrait;
-use srag\Plugins\DigiLit\Interfaces\Facade\ilObjDigiLitFacadeInterface;
 
 /**
  * Class xdglSearchGUI
@@ -18,22 +25,10 @@ class xdglSearchGUI
     public const CMD_SEARCH = 'search';
     public const CMD_ADD_LITERATURE = 'addLiterature';
 
-    /**
-     * @var ilObjDigiLitAccess
-     */
-    protected $access;
-    /**
-     * @var ilDigiLitPlugin
-     */
-    protected $pl;
-    /**
-     * @var ilCtrl
-     */
-    protected $ctrl;
-    /**
-     * @var ilObjDigiLitFacadeInterface
-     */
-    protected $ilObjDigiLitFacadeFactory;
+    protected \ilObjDigiLitAccess $access;
+    protected \ilDigiLitPlugin $pl;
+    protected \ilCtrl $ctrl;
+    protected \ilObjDigiLitFacadeFactory $ilObjDigiLitFacadeFactory;
 
     public function __construct()
     {
@@ -43,15 +38,11 @@ class xdglSearchGUI
         $this->ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
     }
 
-    public function executeCommand()
+    public function executeCommand(): void
     {
         $nextClass = self::dic()->ctrl()->getNextClass();
-        switch ($nextClass) {
-            default:
-                $cmd = self::dic()->ctrl()->getCmd(self::CMD_STANDARD);
-                $this->{$cmd}();
-                break;
-        }
+        $cmd = self::dic()->ctrl()->getCmd(self::CMD_STANDARD);
+        $this->{$cmd}();
     }
 
     protected function searchForm()
@@ -86,7 +77,7 @@ class xdglSearchGUI
 
     }
 
-    protected function getAccordion($a_forms, xdglSearchTableGUI $a_search_table = null)
+    protected function getAccordion($a_forms, xdglSearchTableGUI $a_search_table = null): string
     {
         $acc = new ilAccordionGUI();
         $acc->setBehaviour(ilAccordionGUI::FIRST_OPEN);
@@ -136,6 +127,6 @@ class xdglSearchGUI
         $ilObjectDigiLitGUI->putObjectInTree($ilObjDigiLit, $ilObjDigiLit::returnParentCrsRefId($_GET['ref_id']));
         //pass $oldRequestId as array to afterSave in order that in afterSave the function function_get_args behaves correctly in this case as well as in the case a new xdlgRequest was created
         $oldRequestIdArray = [$oldRequestId];
-        $ilObjectDigiLitGUI->afterSave($ilObjDigiLit, $oldRequestIdArray);
+        $ilObjectDigiLitGUI->afterSave($ilObjDigiLit);
     }
 }

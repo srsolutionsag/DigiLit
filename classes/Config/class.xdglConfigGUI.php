@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglConfigGUI
  *
@@ -16,6 +24,7 @@ class xdglConfigGUI
     public const CMD_SAVE = 'save';
     public const TAB_SETTINGS = 'settings';
     public const TAB_LIBRARIES = 'libraries';
+    private ilDigiLitPlugin $pl;
     /**
      * @var ilTabsGUI
      */
@@ -62,7 +71,7 @@ class xdglConfigGUI
         }
     }
 
-    public function index()
+    public function index(): ?bool
     {
         if (!ilObjDigiLitAccess::isAdmin()) {
             return false;
@@ -70,9 +79,10 @@ class xdglConfigGUI
         $form = new xdglConfigFormGUI($this);
         $form->fillForm();
         $this->tpl->setContent($form->getHTML());
+        return null;
     }
 
-    protected function save()
+    protected function save(): ?bool
     {
         if (!ilObjDigiLitAccess::isAdmin()) {
             return false;
@@ -84,5 +94,6 @@ class xdglConfigGUI
             $this->ctrl->redirect($this, self::CMD_INDEX);
         }
         $this->tpl->setContent($form->getHTML());
+        return null;
     }
 }

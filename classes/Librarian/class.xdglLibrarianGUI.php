@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglLibrarianGUI
  *
@@ -10,6 +18,11 @@
  */
 class xdglLibrarianGUI
 {
+    public $tpl;
+    /**
+     * @var \ilDigiLitPlugin
+     */
+    public $pl;
     public const XDGL_LIBRARIAN_ID = 'liba_id';
     public const CMD_ASSIGN = 'assign';
     public const CMD_UPDATEASSIGNMENT = 'updateAssignments';
@@ -45,7 +58,7 @@ class xdglLibrarianGUI
     /**
      * @return bool
      */
-    public function executeCommand()
+    public function executeCommand(): bool
     {
         if (!ilObjDigiLitAccess::isAdmin()) {
             return false;
@@ -123,7 +136,7 @@ class xdglLibrarianGUI
     /**
      * @return ilPropertyFormGUI
      */
-    protected function buildFormList()
+    protected function buildFormList(): \ilPropertyFormGUI
     {
         $lib_id = $_GET[xdglLibraryGUI::XDGL_LIB_ID];
         $form = new ilPropertyFormGUI();
@@ -191,7 +204,7 @@ class xdglLibrarianGUI
      * @return ilPropertyFormGUI
      * @deprecated
      */
-    protected function buildForm()
+    protected function buildForm(): \ilPropertyFormGUI
     {
         $form = new ilPropertyFormGUI();
         $form->setFormAction($this->ctrl->getFormAction($this));

@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 use srag\DIC\DigiLit\DICTrait;
 
 /**
@@ -29,9 +37,10 @@ class xdglSearchTableGUI extends ilTable2GUI
      * @param string        $search_author
      */
     public function __construct(
+        /*object*/
         ?object $a_parent_obj,
         string $a_parent_cmd,
-        string $a_template_context = "",
+        string $a_template_context,
         $search_title,
         $search_author
     ) {
@@ -62,9 +71,7 @@ class xdglSearchTableGUI extends ilTable2GUI
         $this->parseData($search_title, $search_author);
     }
 
-    /**
-     * @param array $a_set
-     */
+
     protected function fillRow(array $a_set): void
     {
         $rdg_input = new ilRadioGroupInputGUI('', 'chosen_literature');
@@ -106,7 +113,7 @@ class xdglSearchTableGUI extends ilTable2GUI
      * @param string $search_title
      * @param string $search_author
      */
-    protected function parseData($search_title, $search_author)
+    protected function parseData(string $search_title, string $search_author)
     {
         $this->setExternalSorting(true);
         $this->setExternalSegmentation(true);

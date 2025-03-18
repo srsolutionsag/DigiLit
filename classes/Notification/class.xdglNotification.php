@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglNotification
  *
@@ -175,7 +183,7 @@ class xdglNotification extends ilMailNotification
         $this->internal_notification_type = $type;
     }
 
-    public function getInternalNotificationType(): ?string
+    public function getInternalNotificationType(): ?string/* : ?string*/
     {
         return $this->internal_notification_type;
     }
@@ -283,7 +291,7 @@ class xdglNotification extends ilMailNotification
         return '';
     }
 
-    public function getAdress(): ?string
+    public function getAdress()/* : ?string*/
     {
         switch ($this->getInternalNotificationType()) {
             case self::TYPE_MOVED:
@@ -317,17 +325,16 @@ class xdglNotification extends ilMailNotification
     public function send(): bool
     {
         global $DIC;
-        /**
-         * @var ilObjUser $ilUser
-         */
-        $f = new ilMailMimeSenderFactory(
-            $DIC->settings()
-        );
+
+        $mail = $DIC->mail();
+        $f = $mail->mime()->senderFactory();
         $this->initUser();
         $this->initLanguage($this->ilObjUser->getId());
 
         $mail = new ilMimeMail();
-        $mail->From($f->user($DIC->user()->getId()));
+        $mail->From(
+            $f->user($DIC->user()->getId())
+        );
         $subject = $this->getXdglRequest()->getExtId() . ': ' . ilDigiLitPlugin::getInstance()->txt(
             'notification_subject_' . $this->getInternalNotificationType()
         );
@@ -348,7 +355,7 @@ class xdglNotification extends ilMailNotification
         $this->xdglRequest = $xdglRequest;
     }
 
-    protected function initUser(): void
+    protected function initUser()
     {
         if ($this->ilObjUser === null) {
             $this->ilObjUser = new ilObjUser($this->getXdglRequest()->getRequesterUsrId());

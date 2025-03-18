@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglSlideInfo
  *
@@ -8,6 +16,14 @@
  */
 class xdglSlideInfo
 {
+    /**
+     * @var \ilDigiLitPlugin
+     */
+    public $pl;
+    /**
+     * @var \ilTemplate
+     */
+    public $tpl;
     /**
      * @var string
      */
@@ -19,7 +35,7 @@ class xdglSlideInfo
         $this->tpl = $this->pl->getTemplate('default/tpl.eula.html');
     }
 
-    public function getHTML()
+    public function getHTML(): void
     {
         $this->tpl->setVariable('TXT_SHOW', $this->pl->txt('request_eula_show'));
         $this->tpl->setVariable('EULA', xdglConfig::getConfigValue(xdglConfig::F_EULA_TEXT));
@@ -36,7 +52,7 @@ class xdglSlideInfo
     /**
      * @param string $body
      */
-    public function setBody($body)
+    public function setBody($body): void
     {
         $this->body = $body;
     }

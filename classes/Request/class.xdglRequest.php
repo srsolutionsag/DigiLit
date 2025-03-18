@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * xdglRequest
  *
@@ -11,6 +19,7 @@
 class xdglRequest extends ActiveRecord
 {
     public const DATE_FORMAT = "Y-m-d H:i:s";
+    private ?int $crs_ref_id = null;
     /**
      * @var mixed
      */
@@ -78,7 +87,7 @@ class xdglRequest extends ActiveRecord
      */
     protected $status = self::STATUS_NEW;
     /**
-     * @var int
+     * @var string
      *
      * @db_has_field        true
      * @db_fieldtype        text
@@ -299,7 +308,7 @@ class xdglRequest extends ActiveRecord
      * @param bool $prevent_last_change
      * @param bool $update_title
      */
-    public function update($prevent_last_change = false, $update_title = true): void
+    public function updateInternal($prevent_last_change = false, $update_title = true): void
     {
         if ($this->getLibrarianId() === null) {
             $this->setLibrarianId(self::LIBRARIAN_ID_NONE);
@@ -338,7 +347,7 @@ class xdglRequest extends ActiveRecord
         $this->setLibrarianId($xdglLibrarian->getUsrId());
         $this->setLibraryId($xdglLibrarian->getLibraryId());
         $this->setStatus(self::STATUS_NEW);
-        $this->update();
+        $this->updateInternal();
         xdglNotification::sendMoved($this);
     }
 
@@ -350,7 +359,7 @@ class xdglRequest extends ActiveRecord
         $this->setLibraryId($xdglLibrary->getId());
         $this->setLibrarianId(self::LIBRARIAN_ID_NONE);
         $this->setStatus(self::STATUS_NEW);
-        $this->update();
+        $this->updateInternal();
         xdglNotification::sendMoved($this);
     }
 
@@ -363,11 +372,26 @@ class xdglRequest extends ActiveRecord
             return $this->count_of_existing;
         }
         $count = 0;
-        if ($this->getCrsRefId()) {
-            $this->count_of_existing = $count = static::getAmoutOfDigiLitsInContainer($count, $this->getCrsRefId());
+
+        if (($course_ref_id = $this->getCrsRefId()) !== null) {
+            $this->count_of_existing = $count = static::getAmoutOfDigiLitsInContainer($count, $course_ref_id);
         }
 
+
         return $count;
+    }
+
+    public function getCrsRefId()/* : ?int*/
+    {
+        if ($this->crs_ref_id !== null) {
+            return $this->crs_ref_id;
+        }
+        $usage = xdglRequestUsage::where(['request_id' => $this->getId()])->first();
+        if ($usage !== null) {
+            $this->crs_ref_id = $usage->getCrsRefId();
+        }
+
+        return $this->crs_ref_id;
     }
 
     /**
@@ -384,7 +408,7 @@ class xdglRequest extends ActiveRecord
      *
      * @return mixed
      */
-    protected static function getAmoutOfDigiLitsInContainer($count, $ref_id)
+    protected static function getAmoutOfDigiLitsInContainer(int $count, int $ref_id): int
     {
         global $tree;
         /**
@@ -409,7 +433,7 @@ class xdglRequest extends ActiveRecord
     /**
      * @return string
      */
-    public function getCourseTitle()
+    public function getCourseTitle(): string
     {
         if ($this->getCrsRefId()) {
             return ilObject2::_lookupTitle(ilObject2::_lookupObjId($this->getCrsRefId()));
@@ -417,11 +441,16 @@ class xdglRequest extends ActiveRecord
 
         return '';
     }
+    
+    public function withCrsRefId(int $ref_id):void
+    {
+        $this->crs_ref_id = $ref_id;
+    }
 
     /**
      * @return string
      */
-    public function getAbsoluteFilePath()
+    public function getAbsoluteFilePath(): string
     {
         return $this->getFilePath() . DIRECTORY_SEPARATOR . $this->returnFileName();
     }
@@ -429,7 +458,7 @@ class xdglRequest extends ActiveRecord
     /**
      * @return string
      */
-    public function getFilePath()
+    public function getFilePath(): string
     {
         $xdgl = ilDigiLitPlugin::PLUGIN_ID;
 
@@ -459,7 +488,7 @@ class xdglRequest extends ActiveRecord
     /**
      * @return bool
      */
-    public function deliverFile()
+    public function deliverFile(): bool
     {
         $fileExists = $this->fileExists();
         $status = $this->getStatus();
@@ -482,9 +511,8 @@ class xdglRequest extends ActiveRecord
         if (!$this->dirExists()) {
             if (!ilFileUtils::makeDirParents($this->getFilePath())) {
                 throw new Exception('Unable to create Folder \'' . $this->getFilePath() . '\'. Missing permissions?');
-            } else {
-                return true;
             }
+            return true;
         }
 
         return false;
@@ -495,7 +523,7 @@ class xdglRequest extends ActiveRecord
      *
      * @return bool
      */
-    public function uploadFileFromForm(xdglUploadFormGUI $xdglUploadFormGUI)
+    public function uploadFileFromForm(xdglUploadFormGUI $xdglUploadFormGUI): ?bool
     {
         $this->createDir();
 
@@ -507,21 +535,22 @@ class xdglRequest extends ActiveRecord
             global $ilUser;
             $this->setLibrarianId($ilUser->getId());
             $this->setStatus(self::STATUS_RELEASED);
-            $this->update();
+            $this->updateInternal();
 
             return true;
         }
+        return null;
     }
 
     /**
      * @return bool
      * @throws Exception
      */
-    public function deleteFile()
+    public function deleteFile(): bool
     {
         if (@unlink($this->getAbsoluteFilePath())) {
             $this->setStatus(self::STATUS_IN_PROGRRESS);
-            $this->update();
+            $this->updateInternal();
 
             return true;
         }
@@ -539,15 +568,12 @@ class xdglRequest extends ActiveRecord
      *
      * @return int
      */
-    public function wakeUp($field_name, $field_value)
+    public function wakeUp($field_name, $field_value): int|false|null
     {
-        switch ($field_name) {
-            case 'create_date':
-            case 'last_change':
-            case 'date_last_status_change':
-                return strtotime($field_value);
-                break;
-        }
+        return match ($field_name) {
+            'create_date', 'last_change', 'date_last_status_change' => strtotime($field_value),
+            default => null,
+        };
     }
 
     /**
@@ -555,15 +581,12 @@ class xdglRequest extends ActiveRecord
      *
      * @return bool|string
      */
-    public function sleep($field_name)
+    public function sleep($field_name): ?string
     {
-        switch ($field_name) {
-            case 'date_last_status_change':
-            case 'create_date':
-            case 'last_change':
-                return date(self::DATE_FORMAT, $this->{$field_name});
-                break;
-        }
+        return match ($field_name) {
+            'date_last_status_change', 'create_date', 'last_change' => date(self::DATE_FORMAT, $this->{$field_name}),
+            default => null,
+        };
     }
 
     /**
@@ -576,7 +599,7 @@ class xdglRequest extends ActiveRecord
      *
      * @return string
      */
-    public static function createPathFromId($id)
+    public static function createPathFromId($id): string
     {
         $path = [];
         $found = false;
@@ -589,13 +612,11 @@ class xdglRequest extends ActiveRecord
                 $found = true;
             }
         }
-
-        $path_string = '';
         if ($path !== []) {
-            $path_string = implode(DIRECTORY_SEPARATOR, $path);
+            return implode(DIRECTORY_SEPARATOR, $path);
         }
 
-        return $path_string;
+        return '';
     }
 
     protected function updateIliasObjTitle()
@@ -622,7 +643,7 @@ class xdglRequest extends ActiveRecord
     /**
      * @return string
      */
-    protected function returnFileName()
+    protected function returnFileName(): string
     {
         return ilDigiLitPlugin::PLUGIN_NAME . '_' . $this->getVersion() . '.pdf';
     }
@@ -634,7 +655,7 @@ class xdglRequest extends ActiveRecord
      *
      * @return string
      */
-    public static function boolTextRepresentation($value, $appendix = '')
+    public static function boolTextRepresentation($value, $appendix = ''): string
     {
         $value = (int) $value;
         if ($appendix !== '' && $appendix !== '0') {
@@ -660,7 +681,7 @@ class xdglRequest extends ActiveRecord
     {
         $request = new self($request_id);
         $request->setStatus($status);
-        $request->update();
+        $request->updateInternal();
     }
 
     /**
@@ -670,7 +691,7 @@ class xdglRequest extends ActiveRecord
      *
      * @return array
      */
-    public static function findDistinctRequestsByTitleAndAuthor($search_title, $search_author, $limit): array
+    public static function findDistinctRequestsByTitleAndAuthor(string $search_title, string $search_author, $limit): array
     {
         global $ilDB;
         $query = "SELECT DISTINCT id, status, author, title, book, publisher, location, publishing_year, pages FROM ilias." . xdglRequest::TABLE_NAME

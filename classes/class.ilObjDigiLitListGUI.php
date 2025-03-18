@@ -1,25 +1,12 @@
 <?php
-/*
-    +-----------------------------------------------------------------------------+
-    | ILIAS open source                                                           |
-    +-----------------------------------------------------------------------------+
-    | Copyright (c) 1998-2009 ILIAS open source, University of Cologne            |
-    |                                                                             |
-    | This program is free software; you can redistribute it and/or               |
-    | modify it under the terms of the GNU General Public License                 |
-    | as published by the Free Software Foundation; either version 2              |
-    | of the License, or (at your option) any later version.                      |
-    |                                                                             |
-    | This program is distributed in the hope that it will be useful,             |
-    | but WITHOUT ANY WARRANTY; without even the implied warranty of              |
-    | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               |
-    | GNU General Public License for more details.                                |
-    |                                                                             |
-    | You should have received a copy of the GNU General Public License           |
-    | along with this program; if not, write to the Free Software                 |
-    | Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA. |
-    +-----------------------------------------------------------------------------+
-*/
+
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
 /**
  * ListGUI implementation for DigiLit object plugin. This one
@@ -37,7 +24,7 @@
  */
 class ilObjDigiLitListGUI extends ilObjectPluginListGUI
 {
-    public function initType()/*: void*/
+    public function initType(): void
     {
         $this->setType(ilDigiLitPlugin::PLUGIN_ID);
     }
@@ -69,7 +56,6 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         // Always set
         $this->timings_enabled = false;
         $this->subscribe_enabled = false;
-        $this->payment_enabled = false;
         $this->link_enabled = true;
         $this->info_screen_enabled = true;
         $this->delete_enabled = true;
@@ -279,7 +265,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
      * @return string formatted date
      */
 
-    public static function format_date_time($unix_timestamp)
+    public static function format_date_time($unix_timestamp): string
     {
         global $lng;
 
@@ -301,7 +287,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         return $date . ', ' . date('H:i', $unix_timestamp);
     }
 
-    public static function formatSize($size, $a_mode = 'short', $a_lng = null)
+    public static function formatSize($size, $a_mode = 'short', $a_lng = null): string
     {
         global $lng;
 
@@ -314,25 +300,20 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         if ($size >= $mag * $mag * $mag) {
             $scaled_size = $size / $mag / $mag / $mag;
             $scaled_unit = 'lang_size_gb';
+        } elseif ($size >= $mag * $mag) {
+            $scaled_size = $size / $mag / $mag;
+            $scaled_unit = 'lang_size_mb';
+        } elseif ($size >= $mag) {
+            $scaled_size = $size / $mag;
+            $scaled_unit = 'lang_size_kb';
         } else {
-            if ($size >= $mag * $mag) {
-                $scaled_size = $size / $mag / $mag;
-                $scaled_unit = 'lang_size_mb';
-            } else {
-                if ($size >= $mag) {
-                    $scaled_size = $size / $mag;
-                    $scaled_unit = 'lang_size_kb';
-                } else {
-                    $scaled_size = $size;
-                    $scaled_unit = 'lang_size_bytes';
-                }
-            }
+            $scaled_size = $size;
+            $scaled_unit = 'lang_size_bytes';
         }
 
         $result = self::fmtFloat(
             $scaled_size,
-            ($scaled_unit
-                    == 'lang_size_bytes') ? 0 : 1,
+            ($scaled_unit === 'lang_size_bytes') ? 0 : 1,
             $a_lng->txt('lang_sep_decimal'),
             $a_lng->txt('lang_sep_thousand'),
             true
@@ -373,7 +354,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $a_dec_point = null,
         $a_thousands_sep = null,
         $a_suppress_dot_zero = false
-    ) {
+    ): string {
         global $lng;
 
         if ($a_dec_point == null) {
@@ -396,11 +377,11 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
 
         // remove trailing ".0"
         if (($a_suppress_dot_zero == 0 || $a_decimals == 0)
-            && substr($txt, -2) == $a_dec_point . '0') {
+            && substr($txt, -2) === $a_dec_point . '0') {
             $txt = substr($txt, 0, strlen($txt) - 2);
         }
-        if ($a_float == 0 and $txt == "") {
-            $txt = "0";
+        if ($a_float == 0 && $txt === "") {
+            return "0";
         }
 
         return $txt;

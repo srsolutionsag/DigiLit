@@ -1,6 +1,12 @@
 <?php
 
-/* Copyright (c) 1998-2009 ILIAS open source, Extended GPL, see docs/LICENSE */
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
 
 /**
  * Class xdglLibraryTableGUI
@@ -56,9 +62,6 @@ class xdglLibraryTableGUI extends ilTable2GUI
         );
     }
 
-    /**
-     * @param array $a_set
-     */
     protected function fillRow(array $a_set): void
     {
         $obj = $this->objects[$a_set['id']];
@@ -76,7 +79,7 @@ class xdglLibraryTableGUI extends ilTable2GUI
         $this->addActionMenu($a_set);
     }
 
-    protected function parseData()
+    protected function parseData(): void
     {
         $this->determineOffsetAndOrder();
         $this->determineLimit();
@@ -103,7 +106,7 @@ class xdglLibraryTableGUI extends ilTable2GUI
         $this->objects = $xdglLibraryList->get();
     }
 
-    protected function initColums()
+    protected function initColums(): void
     {
         $this->addColumn($this->pl->txt('library_active'));
         $this->addColumn($this->pl->txt('library_title'), 'title');
@@ -112,10 +115,7 @@ class xdglLibraryTableGUI extends ilTable2GUI
         $this->addColumn($this->pl->txt('library_actions'), 'actions');
     }
 
-    /**
-     * @param array $a_set
-     */
-    protected function addActionMenu($a_set)
+    protected function addActionMenu(array $a_set): void
     {
         $obj = $this->objects[$a_set['id']];
         /**
@@ -173,7 +173,7 @@ class xdglLibraryTableGUI extends ilTable2GUI
     /**
      * @param ilFormPropertyGUI $item
      */
-    protected function addAndReadFilterItem(ilFormPropertyGUI $item)
+    protected function addAndReadFilterItem(ilFormPropertyGUI $item): void
     {
         $this->addFilterItem($item);
         $item->readFromSession();

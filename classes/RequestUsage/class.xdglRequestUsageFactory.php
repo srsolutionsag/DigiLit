@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 use srag\Plugins\DigiLit\Interfaces\RequestUsage\xdglRequestUsageFactoryInterface;
 
 /**
@@ -11,12 +19,13 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
 {
     /**
      * @inheritdoc
+     * @return \xdglRequestUsage|\ActiveRecord
      */
-    public function getInstanceByObjectId($obj_id)
+    public function getInstanceByObjectId($obj_id): \xdglRequestUsage|\ActiveRecord
     {
         $xdglRequestUsage = xdglRequestUsage::where(['obj_id' => $obj_id])->first();
         if (empty($xdglRequestUsage)) {
-            $xdglRequestUsage = new xdglRequestUsage();
+            return new xdglRequestUsage();
         }
         return $xdglRequestUsage;
     }
@@ -24,7 +33,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     /**
      * @inheritdoc
      */
-    public function createRequestUsageFromRequestAndDigiLitObject(xdglRequest $xdglRequest, ilObjDigiLit $ilObjDigiLit)
+    public function createRequestUsageFromRequestAndDigiLitObject(xdglRequest $xdglRequest, ilObjDigiLit $ilObjDigiLit): \xdglRequestUsage
     {
         $xdglRequestUsage = new xdglRequestUsage();
         $xdglRequestUsage->setObjId($ilObjDigiLit->getId());
@@ -36,8 +45,9 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
 
     /**
      * @inheritdoc
+     * @return mixed[]
      */
-    public function getRequestUsagesByRequestId($request_id)
+    public function getRequestUsagesByRequestId($request_id): array
     {
         $xdglRequestUsagesArray = xdglRequestUsage::where(['request_id' => $request_id])->get();
         return $xdglRequestUsagesArray;
@@ -45,8 +55,9 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
 
     /**
      * @inheritdoc
+     * @return string[]
      */
-    public function getAllCoursTitlesWithRequestUsages($request_usages_array)
+    public function getAllCoursTitlesWithRequestUsages($request_usages_array): array
     {
         $crs_titles_array = [];
         foreach ($request_usages_array as $key => $data) {
@@ -59,7 +70,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     /**
      * @inheritdoc
      */
-    public function deleteUsagesAndDigiLitObjectsByRequestId($request_id)
+    public function deleteUsagesAndDigiLitObjectsByRequestId($request_id): void
     {
         global $ilDB;
         $xdglRequestUsageArray = $this->getRequestUsagesByRequestId($request_id);
@@ -77,7 +88,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     /**
      * @inheritdoc
      */
-    public function deleteRequestUsageAndDigiLitByObjId($obj_id)
+    public function deleteRequestUsageAndDigiLitByObjId($obj_id): void
     {
         global $ilDB;
         $ilDB->manipulate(
@@ -89,7 +100,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
         $ilDB->manipulate("DELETE FROM object_data WHERE obj_id = " . $ilDB->quote($obj_id, 'integer'));
     }
 
-    public function deleteRequestUsageByObjId($obj_id)
+    public function deleteRequestUsageByObjId($obj_id): void
     {
         global $ilDB;
         $ilDB->manipulate(

@@ -1,5 +1,13 @@
 <?php
 
+/*********************************************************************
+ * This Code is licensed under the GPL-3.0 License and is Part of a
+ * ILIAS Plugin developed by sr solutions ag in Switzerland.
+ *
+ * https://sr.solutions
+ *
+ *********************************************************************/
+
 /**
  * Class xdglLibrarian
  *
@@ -46,7 +54,7 @@ class xdglLibrarian extends ActiveRecord
      *
      * @return xdglLibrarian
      */
-    public static function findLibrarian($usr_id, $library_id)
+    public static function findLibrarian($usr_id, $library_id): ?\xdglLibrarian
     {
         $obj = self::where(['usr_id' => $usr_id, 'library_id' => $library_id])->first();
         if ($obj instanceof xdglLibrarian) {
@@ -62,7 +70,7 @@ class xdglLibrarian extends ActiveRecord
      *
      * @return xdglLibrarian
      */
-    public static function findOrGetInstanceOfLibrarian($usr_id, $library_id)
+    public static function findOrGetInstanceOfLibrarian($usr_id, $library_id): self
     {
         $obj = self::findLibrarian($usr_id, $library_id);
         if ($obj === null) {
@@ -80,7 +88,7 @@ class xdglLibrarian extends ActiveRecord
      *
      * @return array
      */
-    public static function getAssignedLibrariansForLibrary($lib_id = null, $exclude = null, $all = false)
+    public static function getAssignedLibrariansForLibrary($lib_id = null, $exclude = null, $all = false): array
     {
         if ($lib_id === null) {
             $lib_id = xdglLibrary::getPrimaryId();
