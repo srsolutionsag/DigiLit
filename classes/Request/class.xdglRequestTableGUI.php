@@ -324,7 +324,7 @@ class xdglRequestTableGUI extends ilTable2GUI
         $xdglRequestList->leftjoin('object_data', 'object_reference.obj_id', 'obj_id', ['title'], '=', true);
 
         // Ext_ID
-        $sel = new arSelect();
+        $sel = new arSelect(true);
         $sel->setAs('ext_id');
 
         if ($this->has_valid_regex) {
@@ -343,7 +343,7 @@ class xdglRequestTableGUI extends ilTable2GUI
         $xdglRequestList->getArSelectCollection()->add($sel);
 
         // number_of_usages
-        $sel = new arSelect();
+        $sel = new arSelect(true);
         $sel->setAs('number_of_usages');
         $sel->setFieldName('COUNT(' . xdglRequestUsage::TABLE_NAME . '.id)');
         $xdglRequestList->getArSelectCollection()->add($sel);
