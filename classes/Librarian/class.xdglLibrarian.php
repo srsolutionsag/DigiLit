@@ -98,7 +98,7 @@ class xdglLibrarian extends ActiveRecord
             $list->where(['library_id' => $lib_id]);
         }
         $list->innerjoin('usr_data', 'usr_id', 'usr_id', ['firstname', 'lastname', 'email']);
-        $list->concat(['firstname', '" "', 'lastname', '" ("', 'email', '")"'], 'user_fullname');
+        $list->concat(['firstname', 'lastname', 'email'], 'user_fullname');
         if ($exclude) {
             $list->where(['usr_id' => $exclude], '!=');
         }
