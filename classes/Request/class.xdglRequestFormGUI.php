@@ -105,7 +105,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     {
     }
 
-    protected function initView()
+    protected function initView(): void
     {
         if (!$this->infopage) {
             $te = new ilNonEditableValueGUI($this->txt(self::F_REQUESTER_FULLNAME), self::F_REQUESTER_FULLNAME);
@@ -135,7 +135,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         }
     }
 
-    protected function initForm()
+    protected function initForm(): void
     {
         $this->setTarget('_top');
         $this->setFormAction($this->ctrl->getFormAction($this->parent_gui));
@@ -271,8 +271,19 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         if ($ref_id) {
             $this->request->setCrsRefId($ref_id);
         }
-        $ilObjUserRequester = new ilObjUser($this->request->getRequesterUsrId());
-        $ilObjUserModified = new ilObjUser($this->request->getLastModifiedByUsrId());
+        try {
+            $ilObjUserRequester = new ilObjUser($this->request->getRequesterUsrId());
+        } catch (Throwable $t) {
+            $ilObjUserRequester = new xdglUserDummy();
+        }
+
+        try {
+            $ilObjUserModified = new ilObjUser($this->request->getLastModifiedByUsrId());
+        } catch (Throwable) {
+            $ilObjUserModified = new xdglUserDummy();
+        }
+
+
 
         $array = [self::F_AUTHOR => $this->request->getAuthor(),
                   self::F_TITLE => $this->request->getTitle(),
