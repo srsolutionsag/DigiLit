@@ -279,7 +279,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
 
         try {
             $ilObjUserModified = new ilObjUser($this->request->getLastModifiedByUsrId());
-        } catch (Throwable) {
+        } catch (Throwable $t) {
             $ilObjUserModified = new xdglUserDummy();
         }
 
