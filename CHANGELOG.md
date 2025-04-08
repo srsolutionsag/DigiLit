@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 6.0.2
+- [FIX] Fix missing variable in catch statement
+- [FIX] handle non existing users
+- [FIX] ActiveRecords need some changes in newest releases
+- [FIX] Fixed typo in instantiation of ilTextAreaInputGUI
+- [FIX] CodeStyle
+- [FIX] issue with deletion
+
 ## Version 6.0.1
 - [FIX] return values while replacing placeholders
 
