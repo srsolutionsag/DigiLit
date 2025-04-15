@@ -84,7 +84,7 @@ class xdglConfig extends ActiveRecord
      */
     public static function getConfigValue($name)
     {
-        if (!self::$cache_loaded[$name]) {
+        if (!(self::$cache_loaded[$name] ?? false)) {
             $obj = new self($name);
             try {
                 self::$cache[$name] = json_decode($obj->getValue(), null, 512, JSON_THROW_ON_ERROR);
