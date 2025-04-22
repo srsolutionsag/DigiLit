@@ -18,16 +18,12 @@ class xdglLibrary extends ActiveRecord
 {
     public const TABLE_NAME = 'xdgl_library';
 
-    /**
-     * @return string
-     */
     public function getConnectorContainerName(): string
     {
         return self::TABLE_NAME;
     }
 
     /**
-     * @return string
      * @deprecated
      */
     public static function returnDbTableName(): string
@@ -121,46 +117,28 @@ class xdglLibrary extends ActiveRecord
      */
     public static function getPrimary(): ?\ActiveRecord
     {
-        /**
-         * @var xdglLibrary $res
-         */
         return self::where(['is_primary' => 1])->first();
     }
 
-    /**
-     * @param ilObjUser $ilObjUser
-     *
-     * @return array
-     */
     public static function getLibraryIdsForUser(ilObjUser $ilObjUser): array
     {
         return xdglLibrarian::where(['usr_id' => $ilObjUser->getId()])->getArray(null, 'library_id');
     }
 
     /**
-     * @param ilObjUser $ilObjUser
-     * @param int       $lib_id
+     * @param int $lib_id
      *
-     * @return bool
      */
     public static function isAssignedToLibrary(ilObjUser $ilObjUser, $lib_id): bool
     {
         return in_array($lib_id, self::getLibraryIdsForUser($ilObjUser));
     }
 
-    /**
-     * @param ilObjUser $ilObjUser
-     *
-     * @return bool
-     */
     public static function isAssignedToAnyLibrary(ilObjUser $ilObjUser): bool
     {
         return self::getLibraryIdsForUser($ilObjUser) !== [];
     }
 
-    /**
-     * @return bool
-     */
     public function isDeletable(): bool
     {
         if ($this->getIsPrimary() !== 0) {
@@ -188,9 +166,6 @@ class xdglLibrary extends ActiveRecord
         $this->setLibrarians(xdglLibrarian::where(['library_id' => $this->getId()])->get());
     }
 
-    /**
-     * @return bool
-     */
     public function delete(): void
     {
         if ($this->getIsPrimary() !== 0) {
@@ -215,7 +190,6 @@ class xdglLibrary extends ActiveRecord
         $this->update();
     }
 
-
     public function getRequestCount(): ?int
     {
         static $count = null;
@@ -225,7 +199,6 @@ class xdglLibrary extends ActiveRecord
 
         return $count;
     }
-
 
     public function getLibrarianCount(): int
     {

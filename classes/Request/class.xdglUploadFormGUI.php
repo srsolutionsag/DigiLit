@@ -33,7 +33,6 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
 
     /**
      * @param xdglRequestGUI $parent_gui
-     * @param xdglRequest    $request
      */
     public function __construct(protected $parent_gui, protected \xdglRequest $request)
     {
@@ -84,7 +83,6 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function uploadFile(): bool

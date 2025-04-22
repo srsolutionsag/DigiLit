@@ -31,8 +31,6 @@ interface xdglRequestUsageFactoryInterface
     public function getInstanceByObjectId($obj_id);
 
     /**
-     * @param xdglRequest  $xdglRequest
-     * @param ilObjDigiLit $ilObjDigiLit
      *
      * @return xdglRequestUsage
      */
@@ -68,9 +66,7 @@ interface xdglRequestUsageFactoryInterface
     public function deleteRequestUsageByObjId($obj_id);
 
     /**
-     * @param xdglRequestUsage $old_request_usage
-     * @param int              $obj_id
-     *
+     * @param int $obj_id
      * @return xdglRequestUsage
      */
     public function copyRequestUsage(xdglRequestUsage $old_request_usage, $obj_id = null);

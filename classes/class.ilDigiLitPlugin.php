@@ -1,7 +1,5 @@
 <?php
 
-use ILIAS\DI\Container;
-
 /*********************************************************************
  * This Code is licensed under the GPL-3.0 License and is Part of a
  * ILIAS Plugin developed by sr solutions ag in Switzerland.
@@ -10,13 +8,13 @@ use ILIAS\DI\Container;
  *
  *********************************************************************/
 
+use ILIAS\DI\Container;
+use srag\Plugins\DigiLit\Menu\Menu;
+
 /**
  * @noRector
  */
 require_once __DIR__ . '/../vendor/autoload.php';
-
-use srag\DIC\DigiLit\DICTrait;
-use srag\Plugins\DigiLit\Menu\Menu;
 
 /**
  * DigiLit repository object plugin
@@ -30,8 +28,6 @@ use srag\Plugins\DigiLit\Menu\Menu;
  */
 class ilDigiLitPlugin extends ilRepositoryObjectPlugin
 {
-    use DICTrait;
-
     public const PLUGIN_ID = 'xdgl';
     public const PLUGIN_NAME = 'DigiLit';
 

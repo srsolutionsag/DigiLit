@@ -29,17 +29,11 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $this->setType(ilDigiLitPlugin::PLUGIN_ID);
     }
 
-    /**
-     * @return string
-     */
     public function getGuiClass(): string
     {
         return ilObjDigiLitGUI::class;
     }
 
-    /**
-     * @return array
-     */
     public function getCommands(): array
     {
         $this->commands = $this->initCommands();
@@ -47,9 +41,6 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         return parent::getCommands();
     }
 
-    /**
-     * @return array
-     */
     public function initCommands(): array
     {
 
@@ -64,15 +55,13 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $this->cut_enabled = false;
         $this->copy_enabled = true;
 
-        $commands = [
+        return [
             [
                 'permission' => 'read',
                 'cmd' => ilObjDigiLitGUI::CMD_SEND_FILE,
                 'default' => true,
             ]
         ];
-
-        return $commands;
     }
 
     public function setTitle(string $title): void
@@ -358,9 +347,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         global $lng;
 
         if ($a_dec_point == null) {
-            {
-                $a_dec_point = ".";
-            }
+            $a_dec_point = ".";
         }
         if ($a_dec_point == '-lang_sep_decimal-') {
             $a_dec_point = ".";

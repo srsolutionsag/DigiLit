@@ -34,8 +34,6 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
      * @param int    $a_ref_id
      * @param int    $a_obj_id
      * @param string $a_user_id
-     *
-     * @return bool
      */
     public function _checkAccess(string $cmd, string $permission, int $ref_id, int $obj_id, ?int $user_id = null): bool
     {
@@ -77,7 +75,6 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
         return $is_member && $checkAccess && $not_anonymous;
     }
 
-
     public static function isGlobalAdmin(bool $redirect = false): bool
     {
         global $DIC;
@@ -92,7 +89,6 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
 
         return $assigned;
     }
-
 
     public static function showAllLibraries(): bool
     {
@@ -109,7 +105,6 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
         return !xdglConfig::getConfigValue(xdglConfig::F_OWN_LIBRARY_ONLY);
     }
 
- 
     public static function isAdmin(bool $redirect = false): bool
     {
         global $DIC;
@@ -160,12 +155,12 @@ class ilObjDigiLitAccess extends ilObjectPluginAccess
 
         return false;
     }
-    
+
     public static function checkOnline(int $a_id): bool
     {
         return true;
     }
-    
+
     public static function hasAccessToMainGUI(bool $redirect = false): bool
     {
         if (self::isAdmin()) {

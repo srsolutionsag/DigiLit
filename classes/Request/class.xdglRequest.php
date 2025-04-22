@@ -50,16 +50,12 @@ class xdglRequest extends ActiveRecord
                                               self::STATUS_ASSIGNED => 'request_status_6'
     ];
 
-    /**
-     * @return string
-     */
     public function getConnectorContainerName(): string
     {
         return self::TABLE_NAME;
     }
 
     /**
-     * @return string
      * @deprecated
      */
     public static function returnDbTableName(): string
@@ -251,7 +247,7 @@ class xdglRequest extends ActiveRecord
      * @db_fieldtype        integer
      * @db_length           8
      */
-    protected $copy_id = null;
+    protected $copy_id;
     /**
      * @var int
      *
@@ -339,9 +335,6 @@ class xdglRequest extends ActiveRecord
         $this->updateIliasObjTitle();
     }
 
-    /**
-     * @param xdglLibrarian $xdglLibrarian
-     */
     public function assignToLibrarian(xdglLibrarian $xdglLibrarian): void
     {
         $this->setLibrarianId($xdglLibrarian->getUsrId());
@@ -351,9 +344,6 @@ class xdglRequest extends ActiveRecord
         xdglNotification::sendMoved($this);
     }
 
-    /**
-     * @param xdglLibrary $xdglLibrary
-     */
     public function assignToLibrary(xdglLibrary $xdglLibrary): void
     {
         $this->setLibraryId($xdglLibrary->getId());
@@ -394,20 +384,11 @@ class xdglRequest extends ActiveRecord
         return $this->crs_ref_id;
     }
 
-    /**
-     * @return bool
-     */
     public function doesCount(): bool
     {
         return in_array($this->getStatus(), self::$countable_status);
     }
 
-    /**
-     * @param int $count
-     * @param int $ref_id
-     *
-     * @return mixed
-     */
     protected static function getAmoutOfDigiLitsInContainer(int $count, int $ref_id): int
     {
         global $tree;
@@ -430,9 +411,6 @@ class xdglRequest extends ActiveRecord
         return $count;
     }
 
-    /**
-     * @return string
-     */
     public function getCourseTitle(): string
     {
         if ($this->getCrsRefId()) {
@@ -441,23 +419,17 @@ class xdglRequest extends ActiveRecord
 
         return '';
     }
-    
-    public function withCrsRefId(int $ref_id):void
+
+    public function withCrsRefId(int $ref_id): void
     {
         $this->crs_ref_id = $ref_id;
     }
 
-    /**
-     * @return string
-     */
     public function getAbsoluteFilePath(): string
     {
         return $this->getFilePath() . DIRECTORY_SEPARATOR . $this->returnFileName();
     }
 
-    /**
-     * @return string
-     */
     public function getFilePath(): string
     {
         $xdgl = ilDigiLitPlugin::PLUGIN_ID;
@@ -467,17 +439,11 @@ class xdglRequest extends ActiveRecord
         );
     }
 
-    /**
-     * @return bool
-     */
     public function dirExists(): bool
     {
         return is_dir($this->getFilePath());
     }
 
-    /**
-     * @return bool
-     */
     public function fileExists(): bool
     {
         $filename = $this->getAbsoluteFilePath();
@@ -485,9 +451,6 @@ class xdglRequest extends ActiveRecord
         return is_file($filename);
     }
 
-    /**
-     * @return bool
-     */
     public function deliverFile(): bool
     {
         $fileExists = $this->fileExists();
@@ -503,7 +466,6 @@ class xdglRequest extends ActiveRecord
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function createDir(): bool
@@ -519,8 +481,6 @@ class xdglRequest extends ActiveRecord
     }
 
     /**
-     * @param xdglUploadFormGUI $xdglUploadFormGUI
-     *
      * @return bool
      */
     public function uploadFileFromForm(xdglUploadFormGUI $xdglUploadFormGUI): ?bool
@@ -543,7 +503,6 @@ class xdglRequest extends ActiveRecord
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function deleteFile(): bool
@@ -596,8 +555,6 @@ class xdglRequest extends ActiveRecord
      * @static
      *
      * @param int $id
-     *
-     * @return string
      */
     public static function createPathFromId($id): string
     {
@@ -628,11 +585,8 @@ class xdglRequest extends ActiveRecord
         $xdglRequestUsageArray = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId(
             $this->getId()
         );
-        foreach ($xdglRequestUsageArray as $key => $data) {
+        foreach ($xdglRequestUsageArray as $data) {
             if ($data->getObjId()) {
-                /**
-                 * @var ilObjDigiLit $ilObjDigiLit
-                 */
                 $ilObjDigiLit_rec = ilObjDigiLit::getObjectById($data->getObjId());
                 $ilObjDigiLit_rec['title'] = $this->getTitle();
                 ilObjDigiLit::updateObjDigiLitTitle($ilObjDigiLit_rec);
@@ -640,9 +594,6 @@ class xdglRequest extends ActiveRecord
         }
     }
 
-    /**
-     * @return string
-     */
     protected function returnFileName(): string
     {
         return ilDigiLitPlugin::PLUGIN_NAME . '_' . $this->getVersion() . '.pdf';
@@ -652,8 +603,6 @@ class xdglRequest extends ActiveRecord
      * @param string $value
      *
      * @param string $appendix
-     *
-     * @return string
      */
     public static function boolTextRepresentation($value, $appendix = ''): string
     {
@@ -685,14 +634,14 @@ class xdglRequest extends ActiveRecord
     }
 
     /**
-     * @param string $search_title
-     * @param string $search_author
-     * @param int    $limit
+     * @param int $limit
      *
-     * @return array
      */
-    public static function findDistinctRequestsByTitleAndAuthor(string $search_title, string $search_author, $limit): array
-    {
+    public static function findDistinctRequestsByTitleAndAuthor(
+        string $search_title,
+        string $search_author,
+        $limit
+    ): array {
         global $ilDB;
         $query = "SELECT DISTINCT id, status, author, title, book, publisher, location, publishing_year, pages FROM ilias." . xdglRequest::TABLE_NAME
             . " where title LIKE " . $ilDB->quote(

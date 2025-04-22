@@ -8,8 +8,6 @@
  *
  *********************************************************************/
 
-use srag\DIC\DigiLit\DICTrait;
-
 /**
  * Class xdglSearchFormGUI
  *
@@ -17,22 +15,19 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class xdglSearchFormGUI extends ilPropertyFormGUI
 {
-    use DICTrait;
     protected \ilObjDigiLitAccess $access;
     protected \ilDigiLitPlugin $pl;
 
     /**
      * xdglSearchFormGUI constructor.
-     *
-     * @param xdglSearchGUI $parent_gui
      */
     public function __construct(protected \xdglSearchGUI $parent_gui)
     {
-
+        global $DIC;
         $this->access = new ilObjDigiLitAccess();
         $this->pl = ilDigiLitPlugin::getInstance();
         parent::__construct();
-        $this->setFormAction(self::dic()->ctrl()->getFormAction($this->parent_gui));
+        $this->setFormAction($DIC->ctrl()->getFormAction($this->parent_gui));
         $this->initForm();
     }
 

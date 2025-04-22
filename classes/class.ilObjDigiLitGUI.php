@@ -9,7 +9,6 @@
  *********************************************************************/
 
 use ILIAS\GlobalScreen\Scope\Layout\MetaContent\MetaContent;
-use srag\DIC\DigiLit\DICTrait;
 
 /**
  * User Interface class for example repository object.
@@ -30,8 +29,6 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class ilObjDigiLitGUI extends ilObjectPluginGUI
 {
-    use DICTrait;
-
     public const CMD_CONFIRM_DELETE_OBJECT = 'confirmDeleteObject';
     public const CMD_REDIRECT_PARENT_GUI = 'redirectParentGui';
     public const CMD_SHOW_CONTENT = 'showContent';
@@ -106,33 +103,11 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         // TODO: Implement performCommand() method.
     }
 
-    /**
-     * @param ilObject $newObj
-     * @param bool     $only_parent_func
-     */
-    //    protected function afterSave(ilObject $new_object)
-    //    {
-    //        global $DIC;
-    //        $args = func_get_args();
-    //        $xdglRequestUsage = new xdglRequestUsage();
-    //        $xdglRequestUsage->setCrsRefId($DIC->repositoryTree()->getParentId($new_object->getRefId()));
-    //        $xdglRequestUsage->setRequestId($args[1][0]);
-    //        $xdglRequestUsage->setObjId($new_object->getId());
-    //        $xdglRequestUsage->create();
-    //        parent::afterSave($new_object);
-    //    }
-
-    /**
-     * @return string
-     */
     final public function getType(): string
     {
         return ilDigiLitPlugin::PLUGIN_ID;
     }
 
-    /**
-     * @param int $ref_id
-     */
     protected function isDigiLitObject(int $ref_id): bool
     {
         $obj_id = ilObject2::_lookupObjectId($ref_id);
@@ -165,11 +140,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         }
         $cmd = $this->ctrl->getCmd();
         $next_class = $this->ctrl->getNextClass($this);
-        if (self::version()->is6()) {
-            $this->tpl->loadStandardTemplate();
-        } else {
-            $this->tpl->getStandardTemplate();
-        }
+        $this->tpl->loadStandardTemplate();
 
         if ($this->xdglRequest->getId()) {
             self::initHeader($this->xdglRequest->getTitle());
@@ -230,6 +201,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
                         parent::update();
                         break;
                     case self::CMD_SEND_FILE:
+                    default:
                         $this->$cmd();
                         break;
                     case '':
@@ -243,23 +215,13 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
                         $this->ctrl->setCmd('showSummary');
                         $this->ctrl->setCmdClass('ilinfoscreengui');
                         $this->infoScreen();
-                        if (self::version()->is6()) {
-                            $this->tpl->printToStdout();
-                        } else {
-                            $this->tpl->show();
-                        }
-                        break;
-                    default:
-                        $this->$cmd();
+                        $this->tpl->printToStdout();
                         break;
                 }
                 break;
         }
     }
 
-    /**
-     * @return string
-     */
     public function getAfterCreationCmd(): string
     {
         return self::CMD_REDIRECT_PARENT_GUI;
@@ -286,9 +248,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         return $tree->getParentId($ref_id);
     }
 
-    /**
-     * @return string
-     */
     public function getStandardCmd(): string
     {
         return self::CMD_SEND_FILE;
@@ -300,8 +259,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
      * this will create the default creation forms: new, import, clone
      *
      * @param string $a_new_type
-     *
-     * @return array
      */
     protected function initCreationForms(string $new_type): array
     {
@@ -314,8 +271,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
 
     /**
      * @param string $type
-     *
-     * @return ilPropertyFormGUI
      */
     protected function initCreateForm(string $new_type): ilPropertyFormGUI
     {
@@ -376,7 +331,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
     public static function initHeader($title): void
     {
         global $tpl;
-        $pl = ilDigiLitPlugin::getInstance();
+        ilDigiLitPlugin::getInstance();
         $tpl->setTitle($title);
         $tpl->setDescription('');
         $tpl->setTitleIcon(
@@ -506,9 +461,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         );
     }
 
-    /**
-     * @return bool
-     */
     protected function isMaxDigiLitAmountReached(): bool/* : bool*/
     {
         return (
@@ -519,7 +471,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
 
     /**
      * @param int $ref_id
-     * @return int
      */
     protected function getDigiLitCountOf(/*int */ $ref_id): int/* : int*/
     {

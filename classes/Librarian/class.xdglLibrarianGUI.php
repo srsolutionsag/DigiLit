@@ -55,9 +55,6 @@ class xdglLibrarianGUI
         $this->pl = ilDigiLitPlugin::getInstance();
     }
 
-    /**
-     * @return bool
-     */
     public function executeCommand(): bool
     {
         if (!ilObjDigiLitAccess::isAdmin()) {
@@ -83,13 +80,13 @@ class xdglLibrarianGUI
         return true;
     }
 
-    protected function assign()
+    protected function assign(): void
     {
         $form = $this->buildFormList();
         $this->tpl->setContent($form->getHTML());
     }
 
-    protected function updateAssignments()
+    protected function updateAssignments(): void
     {
         $form = $this->buildFormList();
         $form->checkInput();
@@ -116,7 +113,7 @@ class xdglLibrarianGUI
                 continue;
             }
             $obj = xdglLibrarian::findOrGetInstanceOfLibrarian($usr_id, $lib_id);
-            if ($obj->is_new) {
+            if ($obj->isNew()) {
                 $obj->create();
             } else {
                 $obj->update();
@@ -127,15 +124,12 @@ class xdglLibrarianGUI
         $this->ctrl->redirect($this, self::CMD_ASSIGN);
     }
 
-    protected function returnToLibrary()
+    protected function returnToLibrary(): void
     {
         $this->ctrl->setParameterByClass(xdglLibraryGUI::class, xdglLibraryGUI::XDGL_LIB_ID, null);
         $this->ctrl->redirectByClass(xdglLibraryGUI::class);
     }
 
-    /**
-     * @return ilPropertyFormGUI
-     */
     protected function buildFormList(): \ilPropertyFormGUI
     {
         $lib_id = $_GET[xdglLibraryGUI::XDGL_LIB_ID];
@@ -145,7 +139,7 @@ class xdglLibrarianGUI
 
         global $ilDB;
         /**
-         * @var ilDB $ilDB
+         * @var ilDBInterface $ilDB
          */
 
         $role_ids = array_merge(
@@ -189,33 +183,6 @@ class xdglLibrarianGUI
         }
 
         $form->addCommandButton(self::CMD_UPDATEASSIGNMENT, $this->pl->txt('librarian_update_assignements'));
-        $form->addCommandButton(self::CMD_RETURN, $this->pl->txt('librarian_return'));
-
-        return $form;
-    }
-
-
-
-    //
-    // OLD VERSION USING AJAX
-    //
-
-    /**
-     * @return ilPropertyFormGUI
-     * @deprecated
-     */
-    protected function buildForm(): \ilPropertyFormGUI
-    {
-        $form = new ilPropertyFormGUI();
-        $form->setFormAction($this->ctrl->getFormAction($this));
-        $form->setTitle($this->pl->txt('librarian_form_title'));
-
-        $xdglMultiUserInputGUI = new xdglMultiUserInputGUI($this->pl->txt('librarian_users'), 'usr_ids');
-        $ajax_link = $this->ctrl->getLinkTarget($this, self::CMD_GETAJAX, '', true);
-        $xdglMultiUserInputGUI->setAjaxLink($ajax_link);
-        $form->addItem($xdglMultiUserInputGUI);
-
-        $form->addCommandButton(self::CMD_UPDATEASSIGNEMENT, $this->pl->txt('librarian_update_assignements'));
         $form->addCommandButton(self::CMD_RETURN, $this->pl->txt('librarian_return'));
 
         return $form;

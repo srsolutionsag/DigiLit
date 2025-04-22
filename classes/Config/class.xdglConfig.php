@@ -24,21 +24,14 @@ class xdglConfig extends ActiveRecord implements xdglConfigRepository
      * @var array
      */
     protected static $cache_loaded = [];
-    /**
-     * @var bool
-     */
     protected bool $ar_safe_read = false;
 
-    /**
-     * @return string
-     */
     public function getConnectorContainerName(): string
     {
         return self::TABLE_NAME;
     }
 
     /**
-     * @return string
      * @deprecated
      */
     public static function returnDbTableName(): string
@@ -46,9 +39,6 @@ class xdglConfig extends ActiveRecord implements xdglConfigRepository
         return self::TABLE_NAME;
     }
 
-    /**
-     * @return bool
-     */
     public static function isConfigUpToDate(): bool
     {
         return self::getConfigValue(self::F_CONFIG_VERSION) == self::CONFIG_VERSION;
@@ -71,8 +61,8 @@ class xdglConfig extends ActiveRecord implements xdglConfigRepository
     }
 
     /**
-     * @deprecated
      * @return mixed
+     * @deprecated
      */
     public static function getConfigValue(string $name)
     {
@@ -90,8 +80,8 @@ class xdglConfig extends ActiveRecord implements xdglConfigRepository
     }
 
     /**
-     * @deprecated
      * @param mixed $value
+     * @deprecated
      */
     public static function setConfigValue(string $name, $value): void
     {
@@ -127,8 +117,6 @@ class xdglConfig extends ActiveRecord implements xdglConfigRepository
 
     /**
      * @param string $regex
-     *
-     * @return bool
      */
     public static function isRegexValid($regex): bool
     {

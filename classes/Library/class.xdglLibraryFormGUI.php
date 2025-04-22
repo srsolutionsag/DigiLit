@@ -27,7 +27,6 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
 
     /**
      * @param xdglLibraryGUI $parent_gui
-     * @param xdglLibrary    $library
      * @param bool           $view
      */
     public function __construct(protected $parent_gui, protected \xdglLibrary $library, public $view = false)
@@ -63,11 +62,6 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
         $this->addItem($te);
     }
 
-    /**
-     * @param string $key
-     *
-     * @return string
-     */
     protected function txt(string $key): string
     {
         return $this->pl->txt('library_' . $key);
@@ -111,8 +105,6 @@ class xdglLibraryFormGUI extends ilPropertyFormGUI
 
     /**
      * returns whether checkinput was successful or not.
-     *
-     * @return bool
      */
     public function fillObject(): bool
     {

@@ -48,16 +48,18 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
 
     /**
      * @param xdglRequestGUI $parent_gui
-     * @param xdglRequest    $request
      *
-     * @param bool           $view
      *
-     * @param bool           $infopage
      *
-     * @param bool $external
+     * @param bool           $external
      */
-    public function __construct(protected $parent_gui, protected \xdglRequest $request, private bool $view = false, private bool $infopage = false, protected $external = true)
-    {
+    public function __construct(
+        protected $parent_gui,
+        protected \xdglRequest $request,
+        private bool $view = false,
+        private bool $infopage = false,
+        protected $external = true
+    ) {
         parent::__construct();
         global $ilCtrl, $lng;
         $this->ctrl = $ilCtrl;
@@ -231,9 +233,6 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         }
     }
 
-    /**
-     * @param null $ref_id
-     */
     public function fillFormRandomized($ref_id = null): void
     {
         if ($ref_id) {
@@ -266,7 +265,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         }
         try {
             $ilObjUserRequester = new ilObjUser($this->request->getRequesterUsrId());
-        } catch (Throwable $t) {
+        } catch (Throwable) {
             $ilObjUserRequester = new xdglUserDummy();
         }
 
@@ -275,7 +274,6 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         } catch (Throwable) {
             $ilObjUserModified = new xdglUserDummy();
         }
-
 
 
         $array = [self::F_AUTHOR => $this->request->getAuthor(),
@@ -320,8 +318,6 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
 
     /**
      * returns whether checkinput was successful or not.
-     *
-     * @return bool
      */
     public function fillObject($ref_id): bool
     {
@@ -365,11 +361,6 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         return true;
     }
 
-    /**
-     * @param string $key
-     *
-     * @return string
-     */
     protected function txt(string $key): string
     {
         return $this->pl->txt('request_' . $key);

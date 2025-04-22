@@ -8,8 +8,6 @@
  *
  *********************************************************************/
 
-use srag\DIC\DigiLit\DICTrait;
-
 /**
  * Class xdglSearchTableGUI
  *
@@ -17,8 +15,6 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class xdglSearchTableGUI extends ilTable2GUI
 {
-    use DICTrait;
-
     public const TBL_ID = 'xdgl_search';
     /**
      * @var array
@@ -32,7 +28,6 @@ class xdglSearchTableGUI extends ilTable2GUI
      * ilLocationDataTableGUI constructor.
      *
      * @param xdglSearchGUI $a_parent_obj
-     * @param string        $a_parent_cmd
      * @param string        $search_title
      * @param string        $search_author
      */
@@ -44,14 +39,15 @@ class xdglSearchTableGUI extends ilTable2GUI
         $search_title,
         $search_author
     ) {
+        global $DIC;
         $this->parent_obj = $a_parent_obj;
         $this->access = new ilObjDigiLitAccess();
         $this->pl = ilDigiLitPlugin::getInstance();
         $this->setId(self::TBL_ID);
         $this->setPrefix(self::TBL_ID);
         $this->setFormName(self::TBL_ID);
-        $this->tpl = self::dic()->ui()->mainTemplate();
-        self::dic()->ctrl()->saveParameter($a_parent_obj, $this->getNavParameter());
+        $this->tpl = $DIC->ui()->mainTemplate();
+        $DIC->ctrl()->saveParameter($a_parent_obj, $this->getNavParameter());
         parent::__construct($a_parent_obj, $a_parent_cmd, $a_template_context);
         $this->parent_obj = $a_parent_obj;
         $this->setRowTemplate(
@@ -60,7 +56,7 @@ class xdglSearchTableGUI extends ilTable2GUI
         );
         //TODO: based on previous cmd change formactionbyclass
         //$this->setFormAction(self::dic()->ctrl()->getFormActionByClass(ilObjDigiLitGUI::class));
-        $this->setFormAction(self::dic()->ctrl()->getFormActionByClass(xdglSearchGUI::class));
+        $this->setFormAction($DIC->ctrl()->getFormActionByClass(xdglSearchGUI::class));
         $this->setExternalSorting(true);
         $this->addCommandButton(xdglSearchGUI::CMD_ADD_LITERATURE, $this->pl->txt('add_literature'));
         $this->setDefaultOrderField("title");
@@ -70,7 +66,6 @@ class xdglSearchTableGUI extends ilTable2GUI
         $this->initColums();
         $this->parseData($search_title, $search_author);
     }
-
 
     protected function fillRow(array $a_set): void
     {
@@ -109,10 +104,6 @@ class xdglSearchTableGUI extends ilTable2GUI
         }
     }
 
-    /**
-     * @param string $search_title
-     * @param string $search_author
-     */
     protected function parseData(string $search_title, string $search_author)
     {
         $this->setExternalSorting(true);

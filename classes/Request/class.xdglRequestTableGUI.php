@@ -27,10 +27,6 @@ class xdglRequestTableGUI extends ilTable2GUI
      */
     protected $filter = [];
 
-    /**
-     * @param xdglRequestGUI $a_parent_obj
-     * @param string         $a_parent_cmd
-     */
     public function __construct(xdglRequestGUI $a_parent_obj, string $a_parent_cmd)
     {
         /**
@@ -65,9 +61,6 @@ class xdglRequestTableGUI extends ilTable2GUI
         $this->setExternalSegmentation(true);
     }
 
-    /**
-     * @param array $a_set
-     */
     protected function fillRow(array $a_set): void
     {
         $this->tpl->setVariable('VAL_EXT_ID', $a_set['ext_id']);
@@ -104,9 +97,6 @@ class xdglRequestTableGUI extends ilTable2GUI
         $this->addColumn($this->pl->txt('common_actions'), '', '100px');
     }
 
-    /**
-     * @param array $a_set
-     */
     protected function addActionMenu(array $a_set)
     {
         $current_selection_list = new ilAdvancedSelectionListGUI();
@@ -248,8 +238,7 @@ class xdglRequestTableGUI extends ilTable2GUI
     }
 
     /**
-     * @param int              $usr_id
-     * @param ActiveRecordList $xdglRequestList
+     * @param int $usr_id
      *
      * @throws Exception
      */
@@ -377,9 +366,6 @@ class xdglRequestTableGUI extends ilTable2GUI
         $this->setData($a_data);
     }
 
-    /**
-     * @param ilFormPropertyGUI $item
-     */
     protected function addAndReadFilterItem(ilFormPropertyGUI $item)
     {
         $this->addFilterItem($item);

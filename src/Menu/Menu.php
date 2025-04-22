@@ -24,7 +24,7 @@ use xdglMainGUI;
 class Menu extends AbstractStaticPluginMainMenuProvider
 {
     public const PLUGIN_CLASS_NAME = ilDigiLitPlugin::class;
-    
+
     public function getStaticTopItems(): array
     {
         return [

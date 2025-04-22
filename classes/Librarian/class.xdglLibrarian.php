@@ -18,16 +18,12 @@ class xdglLibrarian extends ActiveRecord
 {
     public const TABLE_NAME = 'xdgl_librarian';
 
-    /**
-     * @return string
-     */
     public function getConnectorContainerName(): string
     {
         return self::TABLE_NAME;
     }
 
     /**
-     * @return string
      * @deprecated
      */
     public static function returnDbTableName(): string
@@ -35,9 +31,11 @@ class xdglLibrarian extends ActiveRecord
         return self::TABLE_NAME;
     }
 
-    /**
-     * @return bool
-     */
+    public function isNew(): bool
+    {
+        return $this->is_new;
+    }
+
     public function isDeletable(): bool
     {
         return !xdglRequest::where(
@@ -67,8 +65,6 @@ class xdglLibrarian extends ActiveRecord
     /**
      * @param int $usr_id
      * @param int $library_id
-     *
-     * @return xdglLibrarian
      */
     public static function findOrGetInstanceOfLibrarian($usr_id, $library_id): self
     {
@@ -83,11 +79,6 @@ class xdglLibrarian extends ActiveRecord
         return $obj;
     }
 
-    /**
-     * @param null $lib_id
-     *
-     * @return array
-     */
     public static function getAssignedLibrariansForLibrary($lib_id = null, $exclude = null, $all = false): array
     {
         if ($lib_id === null) {

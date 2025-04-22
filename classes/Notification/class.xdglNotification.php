@@ -222,7 +222,7 @@ class xdglNotification extends ilMailNotification
             case self::R_REQUESTER:
                 return (string) $this->getXdglRequest()->getRequesterUsrId();
             case self::R_REQUESTER_FULLNAME:
-                return (string) $this->ilObjUser->getFullname();
+                return $this->ilObjUser->getFullname();
             case self::R_REASON:
                 return (string) $this->getXdglRequest()->getRejectionReason();
             case self::R_COURSE_NUMBER:
@@ -253,8 +253,7 @@ class xdglNotification extends ilMailNotification
                 $usr_id = $this->getXdglRequest()->getLastModifiedByUsrId();
                 $obj = new ilObjUser($usr_id);
 
-                return (string) $obj->getFullname();
-                break;
+                return $obj->getFullname();
             case self::R_ASSIGNED_LIBRARY:
                 $lib_id = $this->getXdglRequest()->getLibraryId();
                 /**
@@ -268,12 +267,8 @@ class xdglNotification extends ilMailNotification
             case self::R_ASSIGNED_LIBRARIAN:
                 $lib_id = $this->getXdglRequest()->getLibrarianId();
                 if ($lib_id === 0) {
-                    return (string) 'NOBODY';
+                    return 'NOBODY';
                 }
-                /**
-                 * @var xdglLibrarian $xdglLibrary
-                 */
-
                 $activeRecordList = xdglLibrarian::where(['usr_id' => $lib_id]);
                 if ($activeRecordList->hasSets()) {
                     $xdglLibrarian = $activeRecordList->first();
@@ -281,7 +276,7 @@ class xdglNotification extends ilMailNotification
                         $usr_id = $xdglLibrarian->getUsrId();
                         $obj = new ilObjUser($usr_id);
 
-                        return (string) $obj->getFullname() . ' (' . $obj->getEmail() . ')';
+                        return $obj->getFullname() . ' (' . $obj->getEmail() . ')';
                     }
                 }
 

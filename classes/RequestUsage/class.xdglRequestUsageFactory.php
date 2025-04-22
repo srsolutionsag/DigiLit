@@ -19,7 +19,6 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
 {
     /**
      * @inheritdoc
-     * @return \xdglRequestUsage|\ActiveRecord
      */
     public function getInstanceByObjectId($obj_id): \xdglRequestUsage|\ActiveRecord
     {
@@ -33,8 +32,10 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     /**
      * @inheritdoc
      */
-    public function createRequestUsageFromRequestAndDigiLitObject(xdglRequest $xdglRequest, ilObjDigiLit $ilObjDigiLit): \xdglRequestUsage
-    {
+    public function createRequestUsageFromRequestAndDigiLitObject(
+        xdglRequest $xdglRequest,
+        ilObjDigiLit $ilObjDigiLit
+    ): \xdglRequestUsage {
         $xdglRequestUsage = new xdglRequestUsage();
         $xdglRequestUsage->setObjId($ilObjDigiLit->getId());
         $xdglRequestUsage->setCrsRefId(ilObjDigiLit::returnParentCrsRefId($ilObjDigiLit->getRefId()));
@@ -49,8 +50,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
      */
     public function getRequestUsagesByRequestId($request_id): array
     {
-        $xdglRequestUsagesArray = xdglRequestUsage::where(['request_id' => $request_id])->get();
-        return $xdglRequestUsagesArray;
+        return xdglRequestUsage::where(['request_id' => $request_id])->get();
     }
 
     /**
@@ -60,7 +60,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     public function getAllCoursTitlesWithRequestUsages($request_usages_array): array
     {
         $crs_titles_array = [];
-        foreach ($request_usages_array as $key => $data) {
+        foreach ($request_usages_array as $data) {
             $crs_obj_id = ilObject2::_lookupObjectId($data->getCrsRefId());
             $crs_titles_array[] = ilObject2::_lookupTitle($crs_obj_id);
         }
@@ -74,7 +74,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
     {
         global $ilDB;
         $xdglRequestUsageArray = $this->getRequestUsagesByRequestId($request_id);
-        foreach ($xdglRequestUsageArray as $key => $data) {
+        foreach ($xdglRequestUsageArray as $data) {
             $ilDB->manipulate("DELETE FROM object_data WHERE obj_id = " . $ilDB->quote($data->getObjId(), 'integer'));
         }
         $ilDB->manipulate(

@@ -8,7 +8,7 @@
  *
  *********************************************************************/
 
-use srag\DIC\DigiLit\DICTrait;
+use ILIAS\DI\Container;
 
 /**
  * Class xdglSearchGUI
@@ -19,36 +19,40 @@ use srag\DIC\DigiLit\DICTrait;
  */
 class xdglSearchGUI
 {
-    use DICTrait;
-
     public const CMD_STANDARD = 'searchForm';
     public const CMD_SEARCH = 'search';
     public const CMD_ADD_LITERATURE = 'addLiterature';
+    /**
+     * @var \ILIAS\DI\Container|mixed
+     */
+    protected Container $dic;
 
     protected \ilObjDigiLitAccess $access;
     protected \ilDigiLitPlugin $pl;
-    protected \ilCtrl $ctrl;
+    protected \ilCtrlInterface $ctrl;
     protected \ilObjDigiLitFacadeFactory $ilObjDigiLitFacadeFactory;
 
     public function __construct()
     {
+        global $DIC;
+        $this->dic = $DIC;
         $this->access = new ilObjDigiLitAccess();
         $this->pl = ilDigiLitPlugin::getInstance();
-        $this->ctrl = self::dic()->ctrl();
+        $this->ctrl = $DIC->ctrl();
         $this->ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
     }
 
     public function executeCommand(): void
     {
-        $nextClass = self::dic()->ctrl()->getNextClass();
-        $cmd = self::dic()->ctrl()->getCmd(self::CMD_STANDARD);
+        $this->ctrl->getNextClass();
+        $cmd = $this->dic->ctrl()->getCmd(self::CMD_STANDARD);
         $this->{$cmd}();
     }
 
     protected function searchForm()
     {
         $xdglSearchFormGUI = new xdglSearchFormGUI($this);
-        self::dic()->ui()->mainTemplate()->setContent($xdglSearchFormGUI->getHTML());
+        $this->dic->ui()->mainTemplate()->setContent($xdglSearchFormGUI->getHTML());
         $this->ctrl->setParameter($this, 'new_type', ilDigiLitPlugin::PLUGIN_ID);
         $this->ctrl->setParameterByClass(ilObjDigiLitGUI::class, 'new_type', ilDigiLitPlugin::PLUGIN_ID);
         $this->ctrl->setParameter($this, 'previous_cmd', self::CMD_STANDARD);
@@ -66,12 +70,12 @@ class xdglSearchGUI
         $this->ctrl->setParameter($this, 'previous_cmd', self::CMD_SEARCH);
         $this->ctrl->saveParameterByClass(ilObjDigiLitGUI::class, 'ref_id');
         if (!empty($xdglSearchTableGUI->row_data)) {
-            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
-                                                                               $ilObjDigiLitGUI->initCreateForm('new')
+            $this->dic->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
+                                                                              $ilObjDigiLitGUI->initCreateForm('new')
             ], $xdglSearchTableGUI));
         } else {
-            self::dic()->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
-                                                                               $ilObjDigiLitGUI->initCreateForm('new')
+            $this->dic->ui()->mainTemplate()->setContent($this->getAccordion([$xdglSearchFormGUI,
+                                                                              $ilObjDigiLitGUI->initCreateForm('new')
             ]));
         }
 
@@ -97,7 +101,7 @@ class xdglSearchGUI
             // move title from form to accordion
             $htpl->setVariable(
                 "TITLE",
-                self::dic()->language()->txt("option") . " " . $cnt . ": " .
+                $this->dic->language()->txt("option") . " " . $cnt . ": " .
                 $form_title
             );
             $cf->setTitle(null);
@@ -125,8 +129,6 @@ class xdglSearchGUI
         $ilObjDigiLit->create();
         $ilObjectDigiLitGUI = new ilObjDigiLitGUI();
         $ilObjectDigiLitGUI->putObjectInTree($ilObjDigiLit, $ilObjDigiLit::returnParentCrsRefId($_GET['ref_id']));
-        //pass $oldRequestId as array to afterSave in order that in afterSave the function function_get_args behaves correctly in this case as well as in the case a new xdlgRequest was created
-        $oldRequestIdArray = [$oldRequestId];
         $ilObjectDigiLitGUI->afterSave($ilObjDigiLit);
     }
 }

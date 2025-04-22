@@ -94,9 +94,8 @@ class ilObjDigiLit extends ilObjectPlugin
         global $ilDB;
         $query = "SELECT * FROM ilias.object_data where obj_id = " . $ilDB->quote($obj_id, "text");
         $obj_set = $ilDB->query($query);
-        $obj_rec = $ilDB->fetchAssoc($obj_set);
 
-        return $obj_rec;
+        return $ilDB->fetchAssoc($obj_set);
     }
 
     public static function updateObjDigiLitTitle(array $ilObjDigiLit_rec): void

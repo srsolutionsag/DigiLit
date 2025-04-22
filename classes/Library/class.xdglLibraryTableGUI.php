@@ -25,10 +25,6 @@ class xdglLibraryTableGUI extends ilTable2GUI
      */
     protected $filter = [];
 
-    /**
-     * @param xdglLibraryGUI $a_parent_obj
-     * @param string         $a_parent_cmd
-     */
     public function __construct(xdglLibraryGUI $a_parent_obj, string $a_parent_cmd)
     {
         /**
@@ -170,9 +166,6 @@ class xdglLibraryTableGUI extends ilTable2GUI
         //		$this->addAndReadFilterItem($te);
     }
 
-    /**
-     * @param ilFormPropertyGUI $item
-     */
     protected function addAndReadFilterItem(ilFormPropertyGUI $item): void
     {
         $this->addFilterItem($item);

@@ -7,6 +7,4 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'srag\\Plugins\\DigiLit\\' => array($baseDir . '/src'),
-    'srag\\LibrariesNamespaceChanger\\' => array($vendorDir . '/srag/librariesnamespacechanger/src'),
-    'srag\\DIC\\DigiLit\\' => array($vendorDir . '/srag/dic/src'),
 );

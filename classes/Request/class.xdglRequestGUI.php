@@ -95,7 +95,6 @@ class xdglRequestGUI
         $this->ctrl->saveParameter($this, self::XDGL_ID);
     }
 
-
     public function executeCommand(): void
     {
         ilObjDigiLitAccess::isManager(true);

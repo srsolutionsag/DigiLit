@@ -17,16 +17,12 @@ use srag\Plugins\DigiLit\Interfaces\RequestUsage\xdglRequestUsageInterface;
  */
 class xdglRequestUsage extends ActiveRecord implements xdglRequestUsageInterface
 {
-    /**
-     * @return string
-     */
     public function getConnectorContainerName(): string
     {
         return self::TABLE_NAME;
     }
 
     /**
-     * @return string
      * @deprecated
      */
     public static function returnDbTableName(): string

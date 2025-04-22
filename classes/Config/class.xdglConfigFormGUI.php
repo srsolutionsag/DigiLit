@@ -22,9 +22,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
     public const F_LIMIT = 'limit';
     private \ilDigiLitPlugin $pl;
 
-    /**
-     * @param xdglConfigGUI $parent_gui
-     */
     public function __construct(protected \xdglConfigGUI $parent_gui)
     {
         parent::__construct();
@@ -35,11 +32,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
         $this->initForm();
     }
 
-    /**
-     * @param string $field
-     *
-     * @return string
-     */
     public function txt(string $field): string
     {
         return $this->pl->txt('admin_' . $field);
@@ -69,21 +61,17 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
         // Mehrere Bibliotheken verwenden
         $use_regex = new ilCheckboxInputGUI($this->txt(xdglConfig::F_USE_REGEX), xdglConfig::F_USE_REGEX);
         $use_regex->setInfo($this->txt(xdglConfig::F_USE_REGEX . '_info'));
-        {
-            $te = new ilTextInputGUI($this->txt(xdglConfig::F_REGEX), xdglConfig::F_REGEX);
-            $te->setInfo($this->txt(xdglConfig::F_REGEX . '_info'));
-            $use_regex->addSubItem($te);
-        }
+        $te = new ilTextInputGUI($this->txt(xdglConfig::F_REGEX), xdglConfig::F_REGEX);
+        $te->setInfo($this->txt(xdglConfig::F_REGEX . '_info'));
+        $use_regex->addSubItem($te);
         $this->addItem($use_regex);
 
         $h = new ilCheckboxInputGUI($this->txt(xdglConfig::F_USE_LIBRARIES), xdglConfig::F_USE_LIBRARIES);
-        {
-            $only_own = new ilCheckboxInputGUI(
-                $this->txt(xdglConfig::F_OWN_LIBRARY_ONLY),
-                xdglConfig::F_OWN_LIBRARY_ONLY
-            );
-            $h->addSubItem($only_own);
-        }
+        $only_own = new ilCheckboxInputGUI(
+            $this->txt(xdglConfig::F_OWN_LIBRARY_ONLY),
+            xdglConfig::F_OWN_LIBRARY_ONLY
+        );
+        $h->addSubItem($only_own);
         $this->addItem($h);
 
         // Anzahl DigiLits pro Kurs
@@ -171,7 +159,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
 
     /**
      * @param ilFormPropertyGUI $item
-     * @param array             $array
      *
      * @internal param $key
      */
@@ -189,9 +176,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
         }
     }
 
-    /**
-     * @return bool
-     */
     public function saveObject(): bool
     {
         if (!$this->checkInput()) {
@@ -263,8 +247,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
 
     /**
      * @param ilFormPropertyGUI $item
-     *
-     * @return bool
      */
     public static function checkForSubItem($item): bool
     {
@@ -273,8 +255,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
 
     /**
      * @param ilFormPropertyGUI $item
-     *
-     * @return bool
      */
     public static function checkItem($item): bool
     {
@@ -290,8 +270,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
     /**
      * @param int  $filter
      * @param bool $with_text
-     *
-     * @return array
      */
     public static function getRoles($filter, $with_text = true): array
     {
@@ -308,11 +286,6 @@ class xdglConfigFormGUI extends ilPropertyFormGUI
         return $role_ids;
     }
 
-    /**
-     * @param array $placeholders
-     *
-     * @return string
-     */
     public function getPlaceHoldersFormatted(array $placeholders): string
     {
         return $this->txt('placeholders') . ': [' . implode('] [', $placeholders) . ']';
