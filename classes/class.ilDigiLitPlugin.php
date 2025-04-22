@@ -1,5 +1,7 @@
 <?php
 
+use ILIAS\DI\Container;
+
 /*********************************************************************
  * This Code is licensed under the GPL-3.0 License and is Part of a
  * ILIAS Plugin developed by sr solutions ag in Switzerland.
@@ -49,15 +51,21 @@ class ilDigiLitPlugin extends ilRepositoryObjectPlugin
         return self::$instance;
     }
 
-    public function __construct(ilDBInterface $db, ilComponentRepositoryWrite $component_repository, string $id)
+    /**
+     * @internal This is a workaround: ILIAS 9 creates an instance of the plugin before the globalscreen has been initialized.
+     * this only happens for RepositoryObject plugins. tehrefore we cannot set the MainBarProvider in the constructor.
+     */
+    public function exchangeUIFactoryAfterInitialization(string $dic_key, Container $dic): Closure
     {
         global $DIC;
-        parent::__construct($db, $component_repository, $id);
-        if ($DIC->offsetExists('global_screen')) {
+        static $initialized;
+        if (isset($DIC['global_screen']) && !$initialized) {
             $this->provider_collection->setMainBarProvider(
                 new Menu($DIC, $this)
             );
+            $initialized = true;
         }
+        return parent::exchangeUIFactoryAfterInitialization($dic_key, $dic);
     }
 
     public function getPluginName(): string

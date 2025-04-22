@@ -16,25 +16,15 @@ use ILIAS\GlobalScreen\Scope\MainMenu\Provider\AbstractStaticPluginMainMenuProvi
 use ILIAS\UI\Component\Symbol\Icon\Standard;
 use ilObjDigiLitAccess;
 use ilUIPluginRouterGUI;
-use srag\DIC\DigiLit\DICTrait;
 use xdglMainGUI;
 
 /**
- * Class Menu
- *
- * @package srag\Plugins\DigiLit\Menu
- *
- * @author  studer + raimann ag - Team Custom 1 <support-custom1@studer-raimann.ch>
+ * @author Fabian Schmid <fabian@sr.solutions>
  */
 class Menu extends AbstractStaticPluginMainMenuProvider
 {
-    use DICTrait;
-
     public const PLUGIN_CLASS_NAME = ilDigiLitPlugin::class;
-
-    /**
-     * @inheritDoc
-     */
+    
     public function getStaticTopItems(): array
     {
         return [
@@ -47,9 +37,6 @@ class Menu extends AbstractStaticPluginMainMenuProvider
         ];
     }
 
-    /**
-     * @inheritDoc
-     */
     public function getStaticSubItems(): array
     {
         $parent = $this->getStaticTopItems()[0];
@@ -73,22 +60,15 @@ class Menu extends AbstractStaticPluginMainMenuProvider
         ];
     }
 
-    /**
-     * @param AbstractBaseItem $entry
-     *
-     * @return AbstractBaseItem
-     */
     protected function symbol(AbstractBaseItem $entry): AbstractBaseItem
     {
-        if (self::version()->is6()) {
-            return $entry->withSymbol(
-                self::dic()->ui()->factory()->symbol()->icon()->standard(
-                    Standard::FILE,
-                    ilDigiLitPlugin::PLUGIN_NAME
-                )
-            );
-        }
 
-        return $entry;
+        return $entry->withSymbol(
+            $this->dic->ui()->factory()->symbol()->icon()->standard(
+                Standard::FILE,
+                ilDigiLitPlugin::PLUGIN_NAME
+            )
+        );
+
     }
 }
