@@ -41,9 +41,6 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         $this->ctrl = $ilCtrl;
         $this->replace = $this->request->fileExists();
         $this->pl = ilDigiLitPlugin::getInstance();
-        if ($_GET['rl'] == 'true') {
-            $this->pl->updateLanguageFiles();
-        }
         $this->ctrl->saveParameter($this->parent_gui, xdglRequestGUI::XDGL_ID);
         $this->initForm();
     }
