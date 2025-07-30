@@ -356,7 +356,7 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
          * @var ilTextInputGUI $item
          */
         foreach ($xdglRequestFormGUI->getItems() as $item) {
-            $info->addProperty($item->getTitle(), $item->getValue());
+            $info->addProperty($item->getTitle() ?? "", $item->getValue() ?? "");
         }
 
         $info->enablePrivateNotes();
@@ -376,7 +376,6 @@ class ilObjDigiLitGUI extends ilObjectPluginGUI
         $ilObjDigiLitFacadeFacory = new ilObjDigiLitFacadeFactory();
         $obj_id = ilObject2::_lookupObjId($a_target[0]);
         $a_value = $ilObjDigiLitFacadeFacory->requestUsageFactory()->getInstanceByObjectId($obj_id)->getRequestId();
-        $ilCtrl->initBaseClass(ilObjPluginDispatchGUI::class);
         $ilCtrl->setTargetScript('ilias.php');
         $ilCtrl->setParameterByClass(ilObjDigiLitGUI::class, xdglRequestGUI::XDGL_ID, $a_value);
         $ilCtrl->setParameterByClass(ilObjDigiLitGUI::class, 'ref_id', $a_target[0]);
