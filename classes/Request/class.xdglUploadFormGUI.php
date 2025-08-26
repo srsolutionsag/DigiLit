@@ -20,21 +20,15 @@
 class xdglUploadFormGUI extends ilPropertyFormGUI
 {
     public const F_FILE_UPLOAD = 'file_upload';
-    protected bool $replace;
-    protected \ilDigiLitPlugin $pl;
-    /**
-     * @var String
-     */
-    protected $upload_name;
-    /**
-     * @var String
-     */
-    protected $upload_temp_name;
+    public const F_COPYRIGHT_ID = 'copyright_id';
 
-    /**
-     * @param xdglRequestGUI $parent_gui
-     */
-    public function __construct(protected $parent_gui, protected \xdglRequest $request)
+    protected bool $replace;
+    protected string $upload_name;
+    protected string $upload_temp_name;
+    protected ?int $copyright_id;
+
+
+    public function __construct(protected xdglRequestGUI $parent_gui, protected \xdglRequest $request)
     {
         parent::__construct();
         global $ilCtrl;
@@ -60,6 +54,27 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         $in_file->setRequired(true);
         $this->addItem($in_file);
 
+        // Add Copyright Selection
+        $this->lng->loadLanguageModule('file');
+        $copyright_selection = new ilRadioGroupInputGUI($this->lng->txt('md_copyright_value'), self::F_COPYRIGHT_ID);
+        $copyright_options = ilMDCopyrightSelectionEntry::_getEntries();
+        $default_entry_id = ilMDCopyrightSelectionEntry::getDefault();
+        foreach ($copyright_options as $copyright_option) {
+            if ($copyright_option->getOutdated()) {
+                continue;
+            }
+            $entry_id = $copyright_option->getEntryId();
+            $copyright_selection->addOption(new ilRadioOption(
+                $copyright_option->getTitle(),
+                (string) $entry_id,
+                $copyright_option->getDescription()
+            ));
+            if ($entry_id === $default_entry_id) {
+                $copyright_selection->setValue($entry_id);
+            }
+        }
+        $this->addItem($copyright_selection);
+
         if ($this->replace) {
             $this->addCommandButton(xdglRequestGUI::CMD_UPLOAD, $this->pl->txt('upload_replace'));
         } else {
@@ -76,6 +91,12 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         }
         $this->upload_name = $_FILES[self::F_FILE_UPLOAD]['name'];
         $this->upload_temp_name = $_FILES[self::F_FILE_UPLOAD]['tmp_name'];
+        if($this->http->wrapper()->post()->has(self::F_COPYRIGHT_ID)) {
+            $copyright_id = $this->http->wrapper()->post()->retrieve(self::F_COPYRIGHT_ID, $this->refinery->kindlyTo()->int());
+            if ($copyright_id > 0) {
+                $this->copyright_id = $copyright_id;
+            }
+        }
         return true;
     }
 
@@ -90,6 +111,8 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         }
         if ($this->request->uploadFileFromForm($this)) {
             global $ilUser;
+            //TODO: create general copyright storage/update function/s in request class and use it here as well as in metadata editing form
+            $this->parent_gui->updateCopyrightOfRequestFile($this->copyright_id, $this->request);
             $this->request->setLibrarianId($ilUser->getId());
             $this->request->updateInternal();
             $this->global_tpl->setOnScreenMessage('success', $this->pl->txt('msg_success_upload'), true);
@@ -101,35 +124,34 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         return false;
     }
 
-    /**
-     * @return String
-     */
-    public function getUploadName()
+
+    public function getUploadName(): string
     {
         return $this->upload_name;
     }
 
-    /**
-     * @param String $upload_name
-     */
-    public function setUploadName($upload_name): void
+    protected function setUploadName(string $upload_name): void
     {
         $this->upload_name = $upload_name;
     }
 
-    /**
-     * @return String
-     */
-    public function getUploadTempName()
+    public function getUploadTempName(): string
     {
         return $this->upload_temp_name;
     }
 
-    /**
-     * @param String $upload_temp_name
-     */
-    public function setUploadTempName($upload_temp_name): void
+    protected function setUploadTempName(string $upload_temp_name): void
     {
         $this->upload_temp_name = $upload_temp_name;
+    }
+
+    public function getCopyrightID(): ?int
+    {
+        return $this->copyright_id;
+    }
+
+    protected function setCopyrightID(int $copyright_id): void
+    {
+        $this->copyright_id = $copyright_id;
     }
 }

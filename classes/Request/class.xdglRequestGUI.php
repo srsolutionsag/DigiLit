@@ -364,4 +364,27 @@ class xdglRequestGUI
 
         return $form;
     }
+
+    public function updateCopyrightOfRequestFile(?int $copyright_id, xdglRequest $xdgl_request): void
+    {
+        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive() || $copyright_id === null) {
+            return;
+        }
+
+        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
+        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
+        foreach ($request_usages as $request_usage) {
+            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
+            $rights = $md_obj->getRights();
+            if ($rights === null) {
+                $rights = $md_obj->addRights();
+                $rights->save();
+            }
+
+            $rights->setCopyrightAndOtherRestrictions("Yes");
+            $rights->setDescription('il_copyright_entry__' . IL_INST_ID . '__' . $copyright_id);
+            $rights->update();
+            $md_obj->update();
+        }
+    }
 }
