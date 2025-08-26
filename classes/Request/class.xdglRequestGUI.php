@@ -42,6 +42,7 @@ class xdglRequestGUI
     public const CMD_RESET_FILTER = 'resetFilter';
     public const CMD_SANDBOX = 'sandbox';
     public const F_REASON = 'reason';
+    public const F_COPYRIGHT_ID = 'copyright_id';
     private ilDigiLitPlugin $pl;
     /**
      * @var ilTabsGUI
@@ -365,7 +366,7 @@ class xdglRequestGUI
         return $form;
     }
 
-    public function updateCopyrightOfRequestFile(?int $copyright_id, xdglRequest $xdgl_request): void
+    public static function updateCopyrightOfRequestFile(?int $copyright_id, xdglRequest $xdgl_request): void
     {
         if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive() || $copyright_id === null) {
             return;
@@ -386,5 +387,93 @@ class xdglRequestGUI
             $rights->update();
             $md_obj->update();
         }
+    }
+
+    public static function getCopyrightTextOfRequest(xdglRequest $xdgl_request): string
+    {
+        $copyright_id = self::getCopyrightIdentifierOfRequest($xdgl_request);
+        if ($copyright_id === null) {
+            return "no copyright was set";
+        }
+        $copyright_entry = new ilMDCopyrightSelectionEntry($copyright_id);
+        return $copyright_entry->getTitle() . ": " . $copyright_entry->getDescription();
+    }
+
+
+    public static function getCopyrightIconOfRequest(xdglRequest $xdgl_request): string
+    {
+        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            return "";
+        }
+
+        $copyright_id = null;
+        $copyright_description = null;
+        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
+        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
+        foreach ($request_usages as $request_usage) {
+            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
+            $rights = $md_obj->getRights();
+            if ($rights !== null) {
+                $cpr_desc = $rights->getDescription();
+                $cpr_id = ilMDCopyrightSelectionEntry::_extractEntryId($cpr_desc);
+                if ($cpr_id >= $copyright_id) {
+                    $copyright_id = $cpr_id;
+                    $copyright_description = $cpr_desc;
+                }
+            }
+        }
+        if ($copyright_description === null) {
+            return "no copyright was set";
+        }
+        return ilMDUtils::_parseCopyright($copyright_description);
+    }
+
+
+    public static function getCopyrightIdentifierOfRequest(xdglRequest $xdgl_request): ?int
+    {
+        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            return null;
+        }
+
+        $copyright_id = null;
+        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
+        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
+        foreach ($request_usages as $request_usage) {
+            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
+            $rights = $md_obj->getRights();
+            if ($rights !== null) {
+                $copyright_description = $rights->getDescription();
+                $cpr_id = ilMDCopyrightSelectionEntry::_extractEntryId($copyright_description);
+                if ($cpr_id >= $copyright_id) {
+                    $copyright_id = $cpr_id;
+                }
+            }
+        }
+        return $copyright_id;
+    }
+
+
+    public static function getCopyrightInputItem(): ilRadioGroupInputGUI
+    {
+        global $DIC;
+        $DIC->language()->loadLanguageModule('file');
+        $copyright_selection = new ilRadioGroupInputGUI($DIC->language()->txt('md_copyright_value'), self::F_COPYRIGHT_ID);
+        $copyright_options = ilMDCopyrightSelectionEntry::_getEntries();
+        $default_entry_id = ilMDCopyrightSelectionEntry::getDefault();
+        foreach ($copyright_options as $copyright_option) {
+            if ($copyright_option->getOutdated()) {
+                continue;
+            }
+            $entry_id = $copyright_option->getEntryId();
+            $copyright_selection->addOption(new ilRadioOption(
+                $copyright_option->getTitle(),
+                (string) $entry_id,
+                $copyright_option->getDescription()
+            ));
+            if ($entry_id === $default_entry_id) {
+                $copyright_selection->setValue($entry_id);
+            }
+        }
+        return $copyright_selection;
     }
 }

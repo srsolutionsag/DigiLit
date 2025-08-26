@@ -20,7 +20,6 @@
 class xdglUploadFormGUI extends ilPropertyFormGUI
 {
     public const F_FILE_UPLOAD = 'file_upload';
-    public const F_COPYRIGHT_ID = 'copyright_id';
 
     protected bool $replace;
     protected string $upload_name;
@@ -55,24 +54,7 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         $this->addItem($in_file);
 
         // Add Copyright Selection
-        $this->lng->loadLanguageModule('file');
-        $copyright_selection = new ilRadioGroupInputGUI($this->lng->txt('md_copyright_value'), self::F_COPYRIGHT_ID);
-        $copyright_options = ilMDCopyrightSelectionEntry::_getEntries();
-        $default_entry_id = ilMDCopyrightSelectionEntry::getDefault();
-        foreach ($copyright_options as $copyright_option) {
-            if ($copyright_option->getOutdated()) {
-                continue;
-            }
-            $entry_id = $copyright_option->getEntryId();
-            $copyright_selection->addOption(new ilRadioOption(
-                $copyright_option->getTitle(),
-                (string) $entry_id,
-                $copyright_option->getDescription()
-            ));
-            if ($entry_id === $default_entry_id) {
-                $copyright_selection->setValue($entry_id);
-            }
-        }
+        $copyright_selection = xdglRequestGUI::getCopyrightInputItem();
         $this->addItem($copyright_selection);
 
         if ($this->replace) {
@@ -91,8 +73,8 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         }
         $this->upload_name = $_FILES[self::F_FILE_UPLOAD]['name'];
         $this->upload_temp_name = $_FILES[self::F_FILE_UPLOAD]['tmp_name'];
-        if($this->http->wrapper()->post()->has(self::F_COPYRIGHT_ID)) {
-            $copyright_id = $this->http->wrapper()->post()->retrieve(self::F_COPYRIGHT_ID, $this->refinery->kindlyTo()->int());
+        if($this->http->wrapper()->post()->has(xdglRequestGUI::F_COPYRIGHT_ID)) {
+            $copyright_id = $this->http->wrapper()->post()->retrieve(xdglRequestGUI::F_COPYRIGHT_ID, $this->refinery->kindlyTo()->int());
             if ($copyright_id > 0) {
                 $this->copyright_id = $copyright_id;
             }
@@ -111,8 +93,7 @@ class xdglUploadFormGUI extends ilPropertyFormGUI
         }
         if ($this->request->uploadFileFromForm($this)) {
             global $ilUser;
-            //TODO: create general copyright storage/update function/s in request class and use it here as well as in metadata editing form
-            $this->parent_gui->updateCopyrightOfRequestFile($this->copyright_id, $this->request);
+            xdglRequestGUI::updateCopyrightOfRequestFile($this->copyright_id, $this->request);
             $this->request->setLibrarianId($ilUser->getId());
             $this->request->updateInternal();
             $this->global_tpl->setOnScreenMessage('success', $this->pl->txt('msg_success_upload'), true);

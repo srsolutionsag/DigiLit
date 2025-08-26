@@ -213,6 +213,9 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $in->setRows(6);
         $this->addItem($in);
 
+        $cpr = xdglRequestGUI::getCopyrightInputItem();
+        $this->addItem($cpr);
+
         // Internal Notice
         if (!$this->external) {
             $in = new ilTextAreaInputGUI($this->txt(self::F_INTERNAL_NOTICE), self::F_INTERNAL_NOTICE);
@@ -275,6 +278,11 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
             $ilObjUserModified = new xdglUserDummy();
         }
 
+        if ($this->infopage) {
+            $copyright = xdglRequestGUI::getCopyrightIconOfRequest($this->request);
+        } else {
+            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($this->request);
+        }
 
         $array = [self::F_AUTHOR => $this->request->getAuthor(),
                   self::F_TITLE => $this->request->getTitle(),
@@ -296,6 +304,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
                   self::F_MODIFIED_BY => $ilObjUserModified->getPresentationTitle(),
                   self::F_VOLUME_YEAR => $this->request->getVolume(),
                   self::F_NOTICE => $this->request->getNotice(),
+                  xdglRequestGUI::F_COPYRIGHT_ID => $copyright,
                   self::F_INTERNAL_NOTICE => $this->request->getInternalNotice(),
                   self::F_COURSE_NAME => $this->request->getCourseTitle()
         ];

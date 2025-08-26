@@ -95,6 +95,7 @@ request_confirm_eula#:#EULA
 request_confirm_eula_show#:#Show
 request_confirm_eula_title#:#I accept the EULA
 request_confirm_eula_warning#:#Please read and accept the EULA
+request_copyright_id#:#Copyright
 request_count#:#Amount of DigiLits in this Course
 request_course_name#:#Course-Number/Course-Title
 request_create#:#Send Request
