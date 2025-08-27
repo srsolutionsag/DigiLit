@@ -91,7 +91,7 @@ request_author#:#Autor des Artikels
 request_book#:#Zeitschrift/Buch
 request_cancel#:#Abbrechen
 request_change_status_to_wip#:#Antrag zur Bearbeitung sperren
-request_copyright_id#:#Copyright
+request_copyright#:#Copyright der Datei
 request_confirm_eula#:#Nutzungsvereinbarung
 request_confirm_eula_show#:#Anzeigen
 request_confirm_eula_title#:#Ich akzeptiere die Nutzungsvereinbarung

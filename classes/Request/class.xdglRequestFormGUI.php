@@ -45,6 +45,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
     public const F_INTERNAL_NOTICE = 'internal_notice';
     private bool $is_new;
     protected \ilDigiLitPlugin $pl;
+    protected xdglRequestCopyrightHandler $copyright_handler;
 
     /**
      * @param xdglRequestGUI $parent_gui
@@ -67,6 +68,7 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $this->ctrl->saveParameter($this->parent_gui, xdglRequestGUI::XDGL_ID);
         $this->ctrl->saveParameter($this->parent_gui, 'new_type');
         $this->lng = $lng;
+        $this->copyright_handler = new xdglRequestCopyrightHandler($this->request);
         $this->is_new = ($this->request->getId() == 0);
         if ($this->view) {
             $this->initView();
@@ -213,8 +215,10 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $in->setRows(6);
         $this->addItem($in);
 
-        $cpr = xdglRequestGUI::getCopyrightInputItem();
-        $this->addItem($cpr);
+        // Copyright of Request File
+        if ($this->copyright_handler->isCopyrightEnabled() && $this->copyright_handler->hasFile()) {
+            $this->addItem($this->copyright_handler->getCopyrightRadioGroupInput());
+        }
 
         // Internal Notice
         if (!$this->external) {
@@ -301,12 +305,11 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
                   self::F_INTERNAL_NOTICE => $this->request->getInternalNotice(),
                   self::F_COURSE_NAME => $this->request->getCourseTitle()
         ];
-        if (ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($this->request);
+        if ($this->copyright_handler->isCopyrightEnabled() && $this->copyright_handler->hasFile()) {
+            $array[xdglRequestCopyrightHandler::F_COPYRIGHT] = $this->copyright_handler->getCopyrightTitle();
             if ($this->infopage) {
-                $copyright = xdglRequestGUI::getCopyrightIconOfRequest($this->request);
+                $array[xdglRequestCopyrightHandler::F_COPYRIGHT] = $this->copyright_handler->getCopyrightIcon();
             }
-            $array[xdglRequestGUI::F_COPYRIGHT_ID] = $copyright;
         }
         if ($this->is_new) {
             $amount_of_existing_digi_lits = $this->request->getAmoutOfDigiLitsInCourse();
@@ -325,14 +328,10 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         $this->setValuesByArray($array);
 
         // set value of copyright input field which is not handled by setValuesByArray (only needed if not in view mode)
-        if (!$this->view && ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            $copyright_item = $this->getItemByPostVar(xdglRequestGUI::F_COPYRIGHT_ID);
-            $copyright_item->setValue(
-                xdglRequestGUI::getCopyrightIdentifierOfRequest(
-                    $this->request
-                ) ?? ilMDCopyrightSelectionEntry::getDefault()
-            );
-            $this->removeItemByPostVar(xdglRequestGUI::F_COPYRIGHT_ID);
+        if (!$this->view && $this->copyright_handler->isCopyrightEnabled() && $this->copyright_handler->hasFile()) {
+            $copyright_item = $this->getItemByPostVar(xdglRequestCopyrightHandler::F_COPYRIGHT);
+            $copyright_item->setValue((string) $this->copyright_handler->getCopyrightID());
+            $this->removeItemByPostVar(xdglRequestCopyrightHandler::F_COPYRIGHT);
             $this->addItem($copyright_item);
         }
     }
@@ -396,9 +395,10 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
             return false;
         }
         if ($this->request->getId() > 0) {
-            if ($this->http->wrapper()->post()->has(xdglRequestGUI::F_COPYRIGHT_ID)) {
-                $copyright_id = $this->http->wrapper()->post()->retrieve(xdglRequestGUI::F_COPYRIGHT_ID, $this->refinery->kindlyTo()->int());
-                xdglRequestGUI::updateCopyrightOfRequestFile($copyright_id, $this->request);
+            if ($this->http->wrapper()->post()->has(xdglRequestCopyrightHandler::F_COPYRIGHT)) {
+                $this->copyright_handler->updateCopyright(
+                    $this->http->wrapper()->post()->retrieve(xdglRequestCopyrightHandler::F_COPYRIGHT, $this->refinery->kindlyTo()->int())
+                );
             }
             $this->request->updateInternal();
         } else {

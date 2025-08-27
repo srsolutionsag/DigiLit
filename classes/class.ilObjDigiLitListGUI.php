@@ -90,6 +90,7 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
         $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
         $request_usage = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getInstanceByObjectId($this->obj_id);
         $request = xdglRequest::find($request_usage->getRequestId());
+        $copyright_handler = new xdglRequestCopyrightHandler($request);
 
         $info_string = '';
         $info_string .= $request->getBook() . ' ';
@@ -104,13 +105,12 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
             'propertyNameVisible' => false,
         ];
 
-        if (ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($request);
+        if ($copyright_handler->isCopyrightEnabled() && $copyright_handler->hasFile()) {
             $props[] = [
                 'alert' => false,
                 'newline' => true,
-                'property' => $this->lng->txt('md_copyright_value') . ': ',
-                'value' => $copyright,
+                'property' => $this->plugin->txt('request_' . xdglRequestCopyrightHandler::F_COPYRIGHT) . ': ',
+                'value' => $copyright_handler->getCopyrightTitle(),
                 'propertyNameVisible' => true,
             ];
         }

@@ -8,6 +8,8 @@
  *
  *********************************************************************/
 
+use ILIAS\MetaData\Editor\Digest\CopyrightHandler;
+
 /**
  * GUI-Class xdglRequestGUI
  *
@@ -42,7 +44,7 @@ class xdglRequestGUI
     public const CMD_RESET_FILTER = 'resetFilter';
     public const CMD_SANDBOX = 'sandbox';
     public const F_REASON = 'reason';
-    public const F_COPYRIGHT_ID = 'copyright_id';
+    public const F_COPYRIGHT = 'request_copyright';
     private ilDigiLitPlugin $pl;
     /**
      * @var ilTabsGUI
@@ -81,6 +83,7 @@ class xdglRequestGUI
     protected $parent_gui;
     protected ?\ActiveRecord $xdglRequest;
     protected \ilObjDigiLitFacadeFactory $ilObjDigiLitFacadeFactory;
+    protected xdglRequestCopyrightHandler $copyright_handler;
 
     public function __construct()
     {
@@ -93,6 +96,7 @@ class xdglRequestGUI
         $this->toolbar = $ilToolbar;
         $this->ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
         $this->xdglRequest = xdglRequest::find($_GET[self::XDGL_ID]);
+        $this->copyright_handler = new xdglRequestCopyrightHandler($this->xdglRequest);
         $this->ctrl->saveParameter($this, self::XDGL_ID);
     }
 
@@ -285,7 +289,7 @@ class xdglRequestGUI
         ilObjDigiLitAccess::isManager(true);
         try {
             $this->xdglRequest->deleteFile();
-            $this->deleteCopyrightOfRequestFile($this->xdglRequest);
+            $this->copyright_handler->deleteCopyright();
             global $ilUser;
             $this->xdglRequest->setLibrarianId($ilUser->getId());
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_file_deleted'), true);
@@ -334,7 +338,7 @@ class xdglRequestGUI
             $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->deleteUsagesAndDigiLitObjectsByRequestId(
                 $this->xdglRequest->getId()
             );
-            $this->deleteCopyrightOfRequestFile($this->xdglRequest);
+            $this->copyright_handler->deleteCopyright();
             $this->xdglRequest->setStatus(xdglRequest::STATUS_DELETED);
             $this->xdglRequest->updateInternal();
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_deleted'), true);
@@ -366,133 +370,5 @@ class xdglRequestGUI
         $form->addCommandButton(self::CMD_CANCEL, $this->pl->txt('request_cancel'));
 
         return $form;
-    }
-
-    public static function updateCopyrightOfRequestFile(?int $copyright_id, xdglRequest $xdgl_request): void
-    {
-        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive() || $copyright_id === null) {
-            return;
-        }
-
-        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
-        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
-        foreach ($request_usages as $request_usage) {
-            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
-            $rights = $md_obj->getRights();
-            if ($rights === null) {
-                $rights = $md_obj->addRights();
-                $rights->save();
-            }
-
-            $rights->setCopyrightAndOtherRestrictions("Yes");
-            $rights->setDescription('il_copyright_entry__' . IL_INST_ID . '__' . $copyright_id);
-            $rights->update();
-            $md_obj->update();
-        }
-    }
-
-    protected function deleteCopyrightOfRequestFile(xdglRequest $xdgl_request): void
-    {
-        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            return;
-        }
-
-        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
-        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
-        foreach ($request_usages as $request_usage) {
-            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
-            $rights = $md_obj->getRights();
-            if ($rights === null) {
-                continue;
-            }
-            $rights->delete();
-        }
-    }
-
-    public static function getCopyrightTextOfRequest(xdglRequest $xdgl_request): string
-    {
-        $copyright_id = self::getCopyrightIdentifierOfRequest($xdgl_request);
-        if ($copyright_id === null) {
-            $copyright_id = ilMDCopyrightSelectionEntry::getDefault();
-        }
-        return (new ilMDCopyrightSelectionEntry($copyright_id))->getTitle();
-    }
-
-
-    public static function getCopyrightIconOfRequest(xdglRequest $xdgl_request): string
-    {
-        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            return "";
-        }
-
-        $copyright_id = null;
-        $copyright_description = null;
-        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
-        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
-        foreach ($request_usages as $request_usage) {
-            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
-            $rights = $md_obj->getRights();
-            if ($rights !== null) {
-                $cpr_desc = $rights->getDescription();
-                $cpr_id = ilMDCopyrightSelectionEntry::_extractEntryId($cpr_desc);
-                if ($cpr_id >= $copyright_id) {
-                    $copyright_id = $cpr_id;
-                    $copyright_description = $cpr_desc;
-                }
-            }
-        }
-        if ($copyright_description === null) {
-            return ilMDUtils::_getDefaultCopyright();
-        }
-        return ilMDUtils::_parseCopyright($copyright_description);
-    }
-
-
-    public static function getCopyrightIdentifierOfRequest(xdglRequest $xdgl_request): ?int
-    {
-        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
-            return null;
-        }
-
-        $copyright_id = null;
-        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
-        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
-        foreach ($request_usages as $request_usage) {
-            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
-            $rights = $md_obj->getRights();
-            if ($rights !== null) {
-                $copyright_description = $rights->getDescription();
-                $cpr_id = ilMDCopyrightSelectionEntry::_extractEntryId($copyright_description);
-                if ($cpr_id >= $copyright_id) {
-                    $copyright_id = $cpr_id;
-                }
-            }
-        }
-        return $copyright_id;
-    }
-
-
-    public static function getCopyrightInputItem(): ilRadioGroupInputGUI
-    {
-        global $DIC;
-        $DIC->language()->loadLanguageModule('file');
-        $copyright_selection = new ilRadioGroupInputGUI($DIC->language()->txt('md_copyright_value'), self::F_COPYRIGHT_ID);
-        $copyright_options = ilMDCopyrightSelectionEntry::_getEntries();
-        $default_entry_id = ilMDCopyrightSelectionEntry::getDefault();
-        foreach ($copyright_options as $copyright_option) {
-            if ($copyright_option->getOutdated()) {
-                continue;
-            }
-            $entry_id = $copyright_option->getEntryId();
-            $copyright_selection->addOption(new ilRadioOption(
-                $copyright_option->getTitle(),
-                (string) $entry_id,
-                $copyright_option->getDescription()
-            ));
-            if ($entry_id === $default_entry_id) {
-                $copyright_selection->setValue($entry_id);
-            }
-        }
-        return $copyright_selection;
     }
 }
