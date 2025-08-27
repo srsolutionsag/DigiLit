@@ -137,10 +137,6 @@ class xdglRequestCopyrightHandler
 
     public function deleteCopyright(): void
     {
-        if (!$this->isCopyrightEnabled()) {
-            return;
-        }
-
         $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
         $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($this->xdglRequest->getId());
         foreach ($request_usages as $request_usage) {
