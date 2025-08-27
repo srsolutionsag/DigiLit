@@ -278,12 +278,6 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
             $ilObjUserModified = new xdglUserDummy();
         }
 
-        if ($this->infopage) {
-            $copyright = xdglRequestGUI::getCopyrightIconOfRequest($this->request);
-        } else {
-            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($this->request);
-        }
-
         $array = [self::F_AUTHOR => $this->request->getAuthor(),
                   self::F_TITLE => $this->request->getTitle(),
                   self::F_BOOK => $this->request->getBook(),
@@ -304,10 +298,16 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
                   self::F_MODIFIED_BY => $ilObjUserModified->getPresentationTitle(),
                   self::F_VOLUME_YEAR => $this->request->getVolume(),
                   self::F_NOTICE => $this->request->getNotice(),
-                  xdglRequestGUI::F_COPYRIGHT_ID => $copyright,
                   self::F_INTERNAL_NOTICE => $this->request->getInternalNotice(),
                   self::F_COURSE_NAME => $this->request->getCourseTitle()
         ];
+        if (ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($this->request);
+            if ($this->infopage) {
+                $copyright = xdglRequestGUI::getCopyrightIconOfRequest($this->request);
+            }
+            $array[xdglRequestGUI::F_COPYRIGHT_ID] = $copyright;
+        }
         if ($this->is_new) {
             $amount_of_existing_digi_lits = $this->request->getAmoutOfDigiLitsInCourse();
             $array[self::F_COUNT] = $amount_of_existing_digi_lits + 1 . '/' . xdglConfig::getConfigValue(
@@ -323,6 +323,18 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
         }
 
         $this->setValuesByArray($array);
+
+        // set value of copyright input field which is not handled by setValuesByArray (only needed if not in view mode)
+        if (!$this->view && ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            $copyright_item = $this->getItemByPostVar(xdglRequestGUI::F_COPYRIGHT_ID);
+            $copyright_item->setValue(
+                xdglRequestGUI::getCopyrightIdentifierOfRequest(
+                    $this->request
+                ) ?? ilMDCopyrightSelectionEntry::getDefault()
+            );
+            $this->removeItemByPostVar(xdglRequestGUI::F_COPYRIGHT_ID);
+            $this->addItem($copyright_item);
+        }
     }
 
     /**
@@ -384,6 +396,10 @@ class xdglRequestFormGUI extends ilPropertyFormGUI
             return false;
         }
         if ($this->request->getId() > 0) {
+            if ($this->http->wrapper()->post()->has(xdglRequestGUI::F_COPYRIGHT_ID)) {
+                $copyright_id = $this->http->wrapper()->post()->retrieve(xdglRequestGUI::F_COPYRIGHT_ID, $this->refinery->kindlyTo()->int());
+                xdglRequestGUI::updateCopyrightOfRequestFile($copyright_id, $this->request);
+            }
             $this->request->updateInternal();
         } else {
             $this->request->create();
