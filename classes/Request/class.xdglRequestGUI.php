@@ -334,6 +334,7 @@ class xdglRequestGUI
             $this->ilObjDigiLitFacadeFactory->requestUsageFactory()->deleteUsagesAndDigiLitObjectsByRequestId(
                 $this->xdglRequest->getId()
             );
+            $this->deleteCopyrightOfRequestFile($this->xdglRequest);
             $this->xdglRequest->setStatus(xdglRequest::STATUS_DELETED);
             $this->xdglRequest->updateInternal();
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_deleted'), true);
