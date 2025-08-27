@@ -393,10 +393,9 @@ class xdglRequestGUI
     {
         $copyright_id = self::getCopyrightIdentifierOfRequest($xdgl_request);
         if ($copyright_id === null) {
-            return "no copyright was set";
+            $copyright_id = ilMDCopyrightSelectionEntry::getDefault();
         }
-        $copyright_entry = new ilMDCopyrightSelectionEntry($copyright_id);
-        return $copyright_entry->getTitle() . ": " . $copyright_entry->getDescription();
+        return (new ilMDCopyrightSelectionEntry($copyright_id))->getTitle();
     }
 
 
@@ -423,7 +422,7 @@ class xdglRequestGUI
             }
         }
         if ($copyright_description === null) {
-            return "no copyright was set";
+            return ilMDUtils::_getDefaultCopyright();
         }
         return ilMDUtils::_parseCopyright($copyright_description);
     }

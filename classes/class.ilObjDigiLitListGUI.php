@@ -104,6 +104,17 @@ class ilObjDigiLitListGUI extends ilObjectPluginListGUI
             'propertyNameVisible' => false,
         ];
 
+        if (ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            $copyright = xdglRequestGUI::getCopyrightTextOfRequest($request);
+            $props[] = [
+                'alert' => false,
+                'newline' => true,
+                'property' => $this->lng->txt('md_copyright_value') . ': ',
+                'value' => $copyright,
+                'propertyNameVisible' => true,
+            ];
+        }
+
         switch ($request->getStatus()) {
             case xdglRequest::STATUS_NEW:
                 $props[] = [
