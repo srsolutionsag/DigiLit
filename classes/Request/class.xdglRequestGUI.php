@@ -285,6 +285,7 @@ class xdglRequestGUI
         ilObjDigiLitAccess::isManager(true);
         try {
             $this->xdglRequest->deleteFile();
+            $this->deleteCopyrightOfRequestFile($this->xdglRequest);
             global $ilUser;
             $this->xdglRequest->setLibrarianId($ilUser->getId());
             $this->tpl->setOnScreenMessage('success', $this->pl->txt('msg_request_file_deleted'), true);
@@ -386,6 +387,24 @@ class xdglRequestGUI
             $rights->setDescription('il_copyright_entry__' . IL_INST_ID . '__' . $copyright_id);
             $rights->update();
             $md_obj->update();
+        }
+    }
+
+    protected function deleteCopyrightOfRequestFile(xdglRequest $xdgl_request): void
+    {
+        if (!ilMDSettings::_getInstance()->isCopyrightSelectionActive()) {
+            return;
+        }
+
+        $ilObjDigiLitFacadeFactory = new ilObjDigiLitFacadeFactory();
+        $request_usages = $ilObjDigiLitFacadeFactory->requestUsageFactory()->getRequestUsagesByRequestId($xdgl_request->getId());
+        foreach ($request_usages as $request_usage) {
+            $md_obj = new ilMD($request_usage->getObjId(), 0, ilDigiLitPlugin::PLUGIN_ID);
+            $rights = $md_obj->getRights();
+            if ($rights === null) {
+                continue;
+            }
+            $rights->delete();
         }
     }
 
