@@ -78,7 +78,7 @@ class xdglRequestUsageFactory implements xdglRequestUsageFactoryInterface
             $ilDB->manipulate("DELETE FROM object_data WHERE obj_id = " . $ilDB->quote($data->getObjId(), 'integer'));
         }
         $ilDB->manipulate(
-            "DELETE FROM " . xdglRequest::TABLE_NAME . " WHERE request_id = " . $ilDB->quote(
+            "DELETE FROM " . xdglRequest::TABLE_NAME . " WHERE id = " . $ilDB->quote(
                 $request_id,
                 'integer'
             )
