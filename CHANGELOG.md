@@ -1,5 +1,49 @@
 # Changelog
 
+## Version 7.0.0
+- [FIX] Removed copyright enabled check before deletion as this would cause orphaned db entries
+- [IMPROVEMENT] Put copyright functionality into its own class
+- [FEATURE] copyright deletion upon request removal
+- [FIX] Fixed bug which caused error when deleting requests
+- [FEATURE] copyright deletion upon file removal
+- [FEATURE] copyright submit-processing in metadata editing form
+- [FEATURE] list copyright in repository for xdgl-objects
+- [FEATURE] Copyright on request view and infoscreen as well as in metadata editing form (WIP: submit-processing)
+- [FEATURE] Copyright-options in file upload form and storing of copyright
+- [FIX] Fixed bug regarding empty fields on infoscreen and another bug which ocurred when copying DigiLits
+- [FIX] removed unused code
+- [FIX] General PHP Update
+- [FIX] PHP8 array access
+- [FIX] Menu Item not shown
+- [FIX] handle non existing users
+- [FIX] ActiveRecords need some changes in newest releases
+- [FEATURE] ILIAS 9 Support
+- [FIX] Fixed typo in instantiation of ilTextAreaInputGUI
+- [FIX] CodeStyle
+- [FIX] issue with deletion
+
+## Version 6.0.2
+- [FIX] Removed copyright enabled check before deletion as this would cause orphaned db entries
+- [IMPROVEMENT] Put copyright functionality into its own class
+- [FEATURE] copyright deletion upon request removal
+- [FIX] Fixed bug which caused error when deleting requests
+- [FEATURE] copyright deletion upon file removal
+- [FEATURE] copyright submit-processing in metadata editing form
+- [FEATURE] list copyright in repository for xdgl-objects
+- [FEATURE] Copyright on request view and infoscreen as well as in metadata editing form (WIP: submit-processing)
+- [FEATURE] Copyright-options in file upload form and storing of copyright
+- [FIX] Fixed bug regarding empty fields on infoscreen and another bug which ocurred when copying DigiLits
+- [FIX] removed unused code
+- [FIX] General PHP Update
+- [FIX] PHP8 array access
+- [FIX] Menu Item not shown
+- [FIX] handle non existing users
+- [FIX] ActiveRecords need some changes in newest releases
+- [FEATURE] ILIAS 9 Support
+- [FIX] Fixed typo in instantiation of ilTextAreaInputGUI
+- [FIX] CodeStyle
+- [FIX] issue with deletion
+
 ## Version 6.0.1
 
 - [FIX] return values while replacing placeholders
